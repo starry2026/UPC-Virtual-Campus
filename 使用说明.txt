@@ -1,0 +1,522 @@
+﻿中国石油大学（华东）  ·  唐岛湾漫游
+总馆南教精修版    /    月夜 · 降临 · 连续步行    /    2026 年 12 月 17 日
+
+快速开始
+打开同目录下的“唐岛湾漫游·总馆南教精修版.exe”。标题带“月夜 · 降临”的窗口是新版。默认月夜，按 X 切换到降临，按 C 观看。楼内漫游实测目录下打开 外立面与月夜.html 查看材质对照和两段视频。之前打开的旧窗口保持原状。
+主菜单可直接点“直达 1 号公寓六人间”。按 / 打开楼宇目录，可选寝室、门口或进入。室外沿入口朝前走，或靠近门按 Enter。普通门厅能看到门后空间，三处架空入口用升降厅切换。按 G 查看楼门，I 查看侧门。
+WASD 或方向键移动，鼠标转向，Shift 加速。室内按 Enter 看本层平面图，点击房号可直达。按 [ 或 ] 切换房间，PgUp 向上一层，PgDn 向下一层。可步行通过双跑楼梯，走完第一段后在平台转身，沿另一侧继续。连廊用换层键切换。
+走到出口可从对应门离开。按 Backspace 自动步行出楼，WASD 可打断。目录和房间直达仍为快速定位。Esc 暂停，H 隐藏操作栏，F11 全屏。
+室外 F 飞行与落地，Q 降低，E 升高，空格跳跃，M 查看地图。U 看公寓，T 看总馆与南教，Z 看实验室，K 看摩天轮，P 看道路，R 返回起点。Y 切换精细和流畅模式，V 开关声音。
+
+室内范围
+本版整理了原模型内 78 处楼宇与附属空间，含 1 至 19 号学生公寓、3 栋研究生公寓、教学科研楼、总馆、东馆、场馆、食堂、校医院、行政中心、门房、连廊和研二便利店等。开放式校门维持原有道路通行，门房单独计入。室外背景城市和校外住宅未做室内。
+模拟 358 个可访问楼层，10,164 间带门牌的房间，其中 6,225 间寝室。寝室统一布置六套上床下桌，共 37,350 个上铺和同数书桌。4,679 间本科寝室可走上阳台。房间配衣柜、书架、座椅、梯子、护栏、灯具和空调。
+不同楼类配有教室、实验教学台、图书架与阅览区、就餐区与窗口、会议室、体能训练器材、泳池等。小附房与设施站只做模拟公共厅或办公空间。
+参考校园总平面和公开照片。室内布局、门洞、楼梯与房号以漫游可达性为目标，是模拟设计。实际房型并不统一。不能据此判断真实住户、床位、室内布置或精确尺寸。
+普通楼门靠近时门扇滑开，可看到室内。跨门后切换到按楼栋单独加载的楼层，不足以作为建筑施工或测量依据。
+
+离线网页与导览
+打开“星际校园·Three.js自由飞行.html”，可离线使用。左上角点楼宇目录、六人寝室，拖动转向，WASD 移动，室内支持同样的楼梯、房间和楼层按键。滚轮推拉。室外保留自由飞行，精细地面碰撞、室外台阶和声音请用桌面版。
+打开“楼内漫游实测/楼宇导览.html”，可搜索楼名、查看 284 张引擎实测图片并直接进入网页里的楼栋或门口。保留导览与同目录 Three.js 文件的相对位置。运行需支持 WebGL 2 的桌面浏览器。
+楼内漫游实测文件夹另含“楼宇通行核验.csv”“逐门进出核验.csv”和“Blender楼层索引.csv”。
+
+天气与天空
+按 X 切换十一种天空，按 9 切换晴天、雨天、雪天，按 Shift 加相应按键可反向切换。按 C 切换观星位置，0 到凤华路。雨雪音量在室内减弱。
+新增的冰裂星极光、熔岩星赤潮、双环星紫暮和黑洞光环与原五种天空共存。船底座尘埃背景已降低亮度。相关全景、4K 校园图和天气对照见“异星风雪实测/异星与风雪.html”。天体和异星天气为艺术模拟。
+
+Blender 模型
+原室外场景保留 189 台相机和原 27 帧天气。第 28、29 帧为月夜与降临，30、31 帧下雨，32、33 帧下雪。1 至 9 帧为晴天，10 至 18 帧为雨天，19 至 27 帧为雪天。每组按地球、冥王星、火星、环星、船底座、冰裂星、熔岩星、双环星、黑洞排列。
+右上角切换到“02  楼内漫游 · 按帧切换楼层”。第 1 帧为 1 号公寓模拟六人间。按数字小键盘 0 看相机视图。1 至 358 帧每帧显示一层，各栋首层有时间轴标记。室内采用独立场景进行检查，可在文本编辑器里查看“00 · 楼内漫游说明.txt”。
+原场景 13 号集合为新增门厅细节，14 号集合按原楼栋中心叠放各层实例，默认禁用，15 号集合为公寓立面细件。普通外壳没有永久切开，动态开门、楼层切换和碰撞在两个实时版本中运行。模型文件用 Blender 5.3.1 检查。
+室内光照已预计算。当前工程一次 512 次采样的室内烘焙约 102 秒。复核时 1024 × 576、8 采样的 Cycles 室内测试图约 2 至 4 秒每张，不含载入工程和准备时间。高分辨率或高采样渲染会更久。
+
+本机核验
+桌面程序实测设备为 NVIDIA GeForce RTX 4060，分辨率 1920 × 1080，短路线不限帧基准如下。正常游戏上限为 144 帧/秒，实际速度随视角、同时运行的程序和天气变化。
+精细  六人间   115.4 帧/秒
+精细  公寓走廊   169.7 帧/秒
+精细  公寓门前   64.8 帧/秒
+精细  雨天总馆   137.0 帧/秒
+流畅  六人间   138.8 帧/秒
+流畅  公寓走廊   227.6 帧/秒
+流畅  公寓门前   72.0 帧/秒
+流畅  雨天总馆   180.0 帧/秒
+
+校方参考资料
+唐岛湾校区平面图    https://upce.upc.edu.cn/2018/0404/c8300a143081/pagem.htm
+2026 年暑假学生公寓环境提升工程    https://hqc.upc.edu.cn/2026/0917/c22147a500364/page.htm
+学生住宿房型及收费公示    https://finance.upc.edu.cn/2023/0629/c20057a406976/page.psp
+唐岛湾校区图书馆总馆    https://library.upc.edu.cn/kjfw1/cgjc/tdwxqzg.htm
+后勤餐饮资料    https://hqc.upc.edu.cn/2026/0121/c22148a483107/page.htm
+其他校方公开照片及链接沿用原工程 references.json。道路与楼栋轮廓 © OpenStreetMap contributors，ODbL。https://www.openstreetmap.org/copyright
+
+外墙与入口已加入窗框、滴水边、218 组落水管和 65 处通风百叶。127 个入口完成 381 次往返和 697 条引导路线。母舰为原创模型，月亮比例为构图放大。
+唐岛湾漫游  /  星际校园
+校园模型与天体为艺术合成，天体大小、位置、亮度和颜色按漫游构图调整。火星场景两颗卫星使用月面纹理模拟。
+Earth daylight based on Kloofendal 48d Partly Cloudy (Pure Sky), Poly Haven, CC0
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Deep Star Maps 2020 — NASA Scientific Visualization Studio, Ernie Wright
+https://svs.gsfc.nasa.gov/4851/
+Charon in Enhanced Color, PIA19968 — NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute
+https://science.nasa.gov/resource/charon-in-enhanced-color/
+Milky Way panorama — ESO/S. Brunier, CC BY 4.0
+https://www.eso.org/public/images/eso0932a/
+Cosmic Cliffs in Carina, Webb NIRCam — NASA, ESA, CSA, STScI
+https://esawebb.org/images/weic2205a/
+Moon, Saturn and Jupiter maps — Solar System Scope, CC BY 4.0
+https://play.solarsystemscope.com/textures/
+https://creativecommons.org/licenses/by/4.0/
+Three.js r180, MIT. Physical BRDF, LightProbe irradiance and ACES tone mapping, adapted for native OpenGL and WebGL. See data/pbr/three-license.txt.
+https://github.com/mrdoob/three.js/tree/r180/src/renderers/shaders/ShaderChunk
+深层油气全国重点实验室标识取自官网。标识归原单位所有，牌架位置及结构为模型估算。
+https://skldog.upc.edu.cn/_upload/tpl/08/17/2071/template2071/images/logo.png
+
+
+星际校园 · 风雪与异星    2026-12-16
+冰裂星、熔岩星、双环星和黑洞均为原创的球面着色合成。无天文尺度含义。
+星点底图由 NASA SVS / Ernie Wright 提供，银河全景来自 ESO / S. Brunier，行星表面的月面与木星纹理由 Solar System Scope 提供，均见上文链接。已重投影、着色和合成。
+船底座使用 Webb 天文照片作为低亮度远景，为适应地平线重新投影、淡化边缘并调整曝光。火星卫星为模拟。
+The Cosmic Cliffs, NIRCam. NASA, ESA, CSA, and STScI
+https://esawebb.org/images/weic2205a/  ·  https://creativecommons.org/licenses/by/4.0/
+雨云和雾层、冰裂、熔岩、双环、极光与黑洞光环通过本地 GPU 程序生成。
+
+月夜与降临
+月球颜色和高程来自 NASA Scientific Visualization Studio，CGI Moon Kit，Ernie Wright，NASA/GSFC/Arizona State University，LRO WAC 与 LOLA。
+https://svs.gsfc.nasa.gov/4720/
+星点来自 NASA SVS 的 Deep Star Maps 2020。月亮视直径为艺术放大，光照与校园构图配合。蚀星与飞船为本项目虚构设计。
+
+Campus footsteps
+Footsteps on different surfaces, compiled by congusbongus
+https://opengameart.org/content/footsteps-on-different-surfaces
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Edits: converted to 24 kHz mono, trimmed, level matched, equalized, varied pitch and convolved with room reflections. Sources below.
+boots
+Derived from footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+grass
+Derived from footstep-grass.wav by swuing
+https://freesound.org/people/swuing/sounds/38874/
+
+http://creativecommons.org/licenses/by/3.0/
+tile
+Derived from footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+And Squeaky footstep.wav from ceberation
+https://freesound.org/people/ceberation/sounds/235524/
+
+http://creativecommons.org/licenses/by/3.0/
+wood
+Derived from footstep-wood.wav by swuing
+https://freesound.org/people/swuing/sounds/38876/
+
+http://creativecommons.org/licenses/by/3.0/
+metal
+Derived from fboots on aluminum ladder 01 by Eelke
+https://freesound.org/people/Eelke/sounds/462598/
+
+http://creativecommons.org/licenses/by/3.0/
+gravel
+Derived from Pack: Gravel Footsteps by Ali_6868
+https://freesound.org/people/Ali_6868/packs/21608/
+
+https://creativecommons.org/publicdomain/zero/1.0/
+water
+Derived from Water Footsteps by EminYILDIRIM
+https://freesound.org/people/EminYILDIRIM/sounds/608663/
+
+And footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+4 dry snow steps by qubodup, CC0
+https://opengameart.org/content/4-dry-snow-steps
+Recorded by Iwan "qubodup" Gabovitch some lousy winter 2008/2009 in Berlin, Germany.
+
+Cut into sounds by the same for opengameart.org and parpg.net in August 2009.
+
+These sounds are very quiet and you will have to normalize them using for example Audacity <http://www.audacity.sf.net/> or Sox <http://sox.sf.net> (for Sox see "Sox script for normalizing and converting mp3 & wav files to an Asterisk friendly format" <http://www.voip-info.org/wiki/view/sox>)
+
+Also note that the sounds have a sample rate of 96000, this might cause problems with some soundcards and should be cut down to 44100 I guess.
+
+Do what you want with them or see the license as "Public Domain Dedication" or "CC0".
+
+Texture maps: Poly Haven CC0, https://polyhaven.com/license
+https://polyhaven.com/a/red_brick_03
+https://polyhaven.com/a/grey_plaster_02
+https://polyhaven.com/a/concrete_floor_02
+https://polyhaven.com/a/clean_asphalt
+https://polyhaven.com/a/rectangular_paving
+https://polyhaven.com/a/leafy_grass
+https://polyhaven.com/a/concrete
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/precast_stone_paving
+https://polyhaven.com/a/metal_plate
+GLSL: Three.js r180, MIT. https://github.com/mrdoob/three.js/tree/r180/src/renderers/shaders/ShaderChunk
+Functions from lights_physical_pars_fragment, common and tonemapping_pars_fragment.
+
+Indoor finishes (CC0) https://polyhaven.com/license
+https://polyhaven.com/a/oak_veneer_02
+https://polyhaven.com/a/cotton_jersey
+https://polyhaven.com/a/terrazzo_tiles
+https://polyhaven.com/a/painted_plaster_wall
+https://polyhaven.com/a/metal_plate_02
+https://polyhaven.com/a/rough_linen
+https://polyhaven.com/a/granite_tile_03
+https://polyhaven.com/a/white_oak_veneer
+
+复现说明
+解压到有写权限的独立目录。实测使用 Python 3.10，pygame-ce、numpy、Pillow、moderngl、glcontext。已带运行数据，可直接执行 python game.py。
+可选测试命令
+python game.py --inside-test inside_test
+python game.py --room-benchmark inside_perf
+python game.py --check smoke
+python game.py --weather-test weather_test
+python game.py --sky-check sky_test
+python game.py --roam-test moving
+python roomcheck.py audit
+python roomclearance.py audit
+python approachtest.py audit
+
+需要重新建模时，保留当前室外基底与 data/world.npz。额外安装 shapely 与 scipy，Windows 使用微软雅黑字体。依次执行
+python entrycheck.py
+python roomcatalog.py
+python roomplans.py
+python finishmaps.py webassets/finishes
+python arrival_model.py
+python bake_inside.py 512
+python fitcheck.py audit
+python guidetest.py audit
+python roomcheck.py audit
+python roomclearance.py audit
+python approachtest.py audit
+
+roomcatalog.py 配置原始楼块、标高与入口。roomplans.py 生成楼层、实例、门牌与碰撞数据。facadekit.py 从原建筑栏板和外机壳提取固定点。bake_inside.py 使用 OpenGL 4.3 计算着色器，生成漫游与 Blender 共用的室内遮挡、窗光和顶灯光照图。
+网页使用项目内的 Three.js r180 文件。重建网页先创建 build_web/tested 和 build_web/mesh，再执行
+python webmesh.py build_web/mesh
+python webpublish.py build_web
+打包前按本机路径调整 hall.spec 的搜索目录和临时目录，执行
+python -m PyInstaller --noconfirm --distpath publish hall.spec
+原工程室外 Blender 基底需包含九种天空与原有风雪场景，尚未添加室内集合。以未写入室内的基底为输入，另存到新文件。
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blend_inside.py -- original.blend output.blend
+生成本地导览现场截图用 python stillrooms.py 楼内漫游实测/画面。目录结构保留楼内漫游实测与 audit 目录，Blender楼层索引.csv 和楼宇通行核验.csv 置于 audit 下，执行 python roomtour.py . 重建导览。
+以下为原工程构建记录。以本节的室内命令与新版操作说明为准。
+源码使用
+解压本目录。Python 3.10、pygame-ce、numpy、Pillow、moderngl、glcontext 可用于运行 python game.py。已带 data，运行不需要联网。
+实测命令
+python game.py --weather-test weather_test
+python game.py --sky-check skies
+python game.py --roam-test moving
+python game.py --check smoke
+python orbitshots.py gallery
+
+工程构建
+如需更新源几何，沿用原说明中的 geometry.py、prepare.py、roofs.py 等步骤，然后执行以下新增命令。bake_cover 另需 scipy。
+python bake_cover.py
+python bake_storm.py
+python storm_audio.py
+python probe_windows.py
+python blend_mips.py
+更新天空时，先按 webassets/sky_sources.json 获取原始素材至 raw，安装 OpenEXR，再运行原构建命令 python skyforge.py raw 和 python bake_daylight.py raw，之后重新生成探针和 Cycles 贴图。
+python webmesh.py build_web/mesh
+python -c "from pathlib import Path;Path('build_web/tested').mkdir(parents=True,exist_ok=True)"
+python webpublish.py build_web
+python -m PyInstaller --noconfirm --distpath publish hall.spec
+D:/blender.exe -b --factory-startup --disable-autoexec -t 8 --python-exit-code 1 -P make.py
+如需渲染单帧，示例命令使用当前相机及第 6 帧的 8K 冰裂星。渲染过程不会回写源工程。
+D:/blender.exe -b TangdaoFlight.blend --disable-autoexec --python-exit-code 1 -P render_frame.py -- 6 still.jpg
+
+下面为旧版构建记录，画质、按键、可选天空数量与默认场景以本文前半部分为准。
+在源码目录运行。已带 data 资源，直接使用 python game.py 即可漫游。重建前请核对本机字体、Python 环境及 hall.spec 中的路径。
+python geometry.py
+python prepare.py
+python roofs.py
+python bake_windows.py
+python bake_radiance.py  # 重新生成光照网格需要 OpenGL 4.3
+python probe_windows.py
+python streetglow.py
+python cartography.py
+python mapprint.py
+python audit.py
+python avenueaudit.py
+python coastaudit.py
+python entrycheck.py
+python doorcheck.py testview
+python game.py --check smoke
+python game.py --roam-test moving
+python game.py --sky-check skies
+python webmesh.py build_web/mesh
+python -c "from pathlib import Path; Path('build_web/tested').mkdir(exist_ok=True)"
+python webpublish.py build_web
+
+五个天空已烘焙在 data/orbit。可选重建时请按 webassets/sky_sources.json 将源素材放入 raw 目录，安装 OpenEXR。
+依次执行 python skyforge.py raw、python bake_daylight.py raw、python probe_windows.py，然后重建网页和程序。
+
+D:\blender.exe -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 -P make.py
+python -m PyInstaller --noconfirm --distpath publish hall.spec
+
+重建生成 TangdaoFlight.blend，发布文件另保留原用户工作区。测试原始数据见 entrance_results.json 与 paintcheck.json。以下为原项目各阶段的说明。
+唐岛湾漫游    /    门廊与林荫    /    2026 年 12 月 16 日
+
+启动同目录的漫游程序，认准标题中的“门廊与林荫”。旧窗口需要重新启动才会加载新模型。
+按 I 逐一查看新增的 33 处侧门，Shift + I 返回上一处，G 查看校门和楼门。抵达后可继续用 WASD 行走，F 飞行，Y 切换画质。
+U 公寓，T 总馆和南教，B 实验楼，M 地图，H 隐藏界面。近景建筑、树木与围网已直接更新到漫游场景。
+同目录“门廊与林荫·漫游对照.html”提供 11 组同机位对照和 33 处门廊近景。
+新增 19 栋本科生公寓、3 栋研究生公寓和 11 栋教学、餐饮及公共建筑的侧门。
+四座公寓连廊两端加设玻璃门，另调整阳台分格、门窗、遮阳棚、部分教学楼窗框和遮阳板。运动场新增约 1074 米围网。
+门廊位置、连廊门与场地围网根据现有模型推定。校方门窗与遮阳棚改造资料见 https://hqc.upc.edu.cn/2026/0917/c22147a500364/page.htm
+本次检查 119 条往返路线，包括到达外门、既有楼梯及通道。未开放所有建筑室内和楼层。
+使用 RTX 4060 在精细反射档测试，六段 1080p 连续移动各自平均 34 至 61 帧/秒。显示帧率随场景和后台负载变化。
+Blender 机位 157 至 189 为新增侧门，其余机位沿用原编号。此前的图片与对照网页仅为以往记录。
+
+在源码目录运行。已带 data 资源，直接使用 python game.py 即可漫游。重建前请核对本机字体、Python 环境及 hall.spec 中的路径。
+python geometry.py
+python prepare.py
+python roofs.py
+python bake_windows.py
+python bake_radiance.py  # 重新生成光照网格需要 OpenGL 4.3
+python cartography.py
+python mapprint.py
+python audit.py
+python avenueaudit.py
+python coastaudit.py
+python entrycheck.py
+python doorcheck.py testview
+python game.py --check smoke
+python game.py --roam-test moving
+D:\blender.exe -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 -P make.py
+python -m PyInstaller --noconfirm --distpath publish hall.spec
+
+重建生成 TangdaoFlight.blend，发布文件另保留原用户工作区。测试原始数据见 entrance_results.json 与 paintcheck.json。以下为原项目各阶段的说明。
+全校实时渲染    |    中国石油大学（华东）唐岛湾校区    |    2026 年 12 月 16 日
+
+打开同目录的唐岛湾漫游程序，确认窗口标题含“全校实时渲染”。已开启的旧窗口不会自动更新。
+点“进入校园”，WASD 行走，鼠标转向，F 飞行，E 上升，Q 下降，F11 全屏，Esc 暂停。
+按 Y 在精细反射与流畅之间切换。流畅档停用额外的镜面相机，保留贴图和光照。H 可隐藏界面。
+按 U 看公寓，T 看总馆和南教，G 看校门与楼门，P 看道路，K 看摩天轮及校园。各组可连续按键切换。
+F5 东门，F6 北门，F7 西北门，M 打开地图。视角切换后仍可继续自由漫游。
+
+程序内置 10 套 Poly Haven 贴图，采用 Three.js r180 的部分 GLSL 着色代码，使用原工程 OpenGL 渲染器，离线可用。
+新画质作用于实时三维场景。按表面类型匹配材质，颜色和纹理为视觉近似。精细档为附近主要玻璃立面单独渲染反射，
+其余玻璃用校园三维光照网格或天空近似。远处逐步简化阴影与反射。场景以 1920×1080 内部分辨率绘制并适配窗口。
+素材和授权见源码包 data/pbr/sources.txt 与 data/pbr/three-license.txt。旧的对照网页及 Blender 图片仍为之前的记录。
+
+在源码目录运行。已带 data 资源，直接使用 python game.py 即可漫游。重建前请核对本机字体、Python 环境及 hall.spec 中的路径。
+python geometry.py
+python prepare.py
+python roofs.py
+python bake_windows.py
+python bake_radiance.py  # 重新生成光照网格需要 OpenGL 4.3
+python cartography.py
+python mapprint.py
+python audit.py
+python avenueaudit.py
+python coastaudit.py
+python entrycheck.py
+python doorcheck.py testview
+python game.py --check smoke
+python game.py --roam-test moving
+D:\blender.exe -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 -P make.py
+python -m PyInstaller --noconfirm --distpath publish hall.spec
+
+重建生成 TangdaoFlight.blend，发布文件另保留原用户工作区。测试原始数据见 entrance_results.json 与 paintcheck.json。以下为原项目各阶段的说明。
+全校建筑材质与海上嘉年华　2026 年 12 月 16 日
+进入漫游按 K 循环查看 7 个机位，Shift + K 反向查看。P 道路，G 校门与楼门。
+Blender 相机 150 至 156 为新增机位，默认保留 79 号总馆。出图实测使用 Cycles、CUDA、RTX 4060、32 次采样与 CPU 降噪。
+1080p 七个机位共约 54 秒，单张约 6 至 12 秒。4K 总馆单张约 27 秒。实际速度取决于设备及负载。
+全校材质与摩天轮对照.html 包含 7 张 Blender 实际出图和 12 组实时漫游同机位对照。图书馆总馆·4K.jpg 为独立大图。
+滨海商业区位置及材质依据工程场地进行视觉调整，未做现场实测。
+
+在源码目录运行。已带 data 资源，直接使用 python game.py 即可漫游。重建前请核对本机字体、Python 环境及 hall.spec 中的路径。
+python geometry.py
+python prepare.py
+python roofs.py
+python cartography.py
+python mapprint.py
+python audit.py
+python avenueaudit.py
+python coastaudit.py
+python entrycheck.py
+python doorcheck.py testview
+python game.py --check smoke
+D:\blender.exe -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 -P make.py
+python -m PyInstaller --noconfirm --distpath publish hall.spec
+
+重建生成 TangdaoFlight.blend，发布文件另保留原用户工作区。测试原始数据见 entrance_results.json 与 paintcheck.json。以下为原项目各阶段的说明。
+总馆侧路与双向六车道　2026 年 12 月 16 日
+按 P 循环查看 8 处道路，Shift + P 返回上一处。Blender 相机 142 至 149 为同组视角。
+总馆广场铺装按道路轮廓裁切。江山南路、东门外珠江路和太行山路按双向六车道建模。
+路幅及标线为模型设计，未实测。外围部分路段超出原步行范围，可用飞行模式查看。
+总馆侧路与六车道.html 包含 13 组同机位对比。入口与道路核查.html 保留上次更新时的记录。
+
+在源码目录运行。已带 data 资源，直接使用 python game.py 即可漫游。重建前请核对本机字体、Python 环境及 hall.spec 中的路径。
+python geometry.py
+python prepare.py
+python roofs.py
+python cartography.py
+python mapprint.py
+python audit.py
+python avenueaudit.py
+python entrycheck.py
+python doorcheck.py testview
+python game.py --check smoke
+D:\blender.exe -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 -P make.py
+python -m PyInstaller --noconfirm --distpath publish hall.spec
+
+重建生成 TangdaoFlight.blend，发布文件另保留原用户工作区。测试原始数据见 entrance_results.json 与 paintcheck.json。以下为原项目各阶段的说明。
+唐岛湾校区 · 总馆南教精修版　2026 年 12 月 16 日
+进入漫游后，按 G 逐一查看校门、宿舍和公共建筑入口，Shift + G 返回上一处。
+F5 东门　F6 北门　F7 西北门　U 公寓　T 总馆与南教楼　B 实验楼　O 餐厅　F 切换飞行和步行
+Blender 保留原工作区与默认总馆机位。相机 85 至 141 为入口视角。
+入口与道路核查.html 可离线查看 17 组前后对照、57 个入口视角和 86 条路线的往返检查结果。
+10 至 17 号公寓按历史资料暂改为 7 层。楼层、门位、尺寸与外观含推定。外部路线测试不包含室内。
+
+在源码目录运行。已带 data 资源，直接使用 python game.py 即可漫游。重建前请核对本机字体、Python 环境及 hall.spec 中的路径。
+python geometry.py
+python prepare.py
+python roofs.py
+python cartography.py
+python mapprint.py
+python audit.py
+python entrycheck.py
+python doorcheck.py testview
+python game.py --check smoke
+D:\blender.exe -b --factory-startup --disable-autoexec -t 4 --python-exit-code 1 -P make.py
+python -m PyInstaller --noconfirm --distpath publish hall.spec
+
+重建生成 TangdaoFlight.blend，发布文件另保留原用户工作区。测试原始数据见 entrance_results.json 与 paintcheck.json。以下为原项目各阶段的说明。
+中国石油大学（华东）唐岛湾校区 · 总馆南教精修版
+按 T 循环查看总馆、南门、弧形柱廊、南教楼西门、西南角和内院。F 切换飞行和步行。U 观察公寓，B 观察实验楼。Blender 相机 79 至 84 为本版新增。
+外观细化包括幕墙、顶层圆洞、柱廊、台阶扶手、楼名、门厅外侧和内院绿化。实际尺寸、门位、庭院和屋顶布置含照片推定。步行可达外门，不包含室内。
+查看总馆南教对照.html 比较八组同机位截图。
+参考照片
+https://photo.upc.edu.cn/__local/C/72/AF/7CD66F3371C7F3CE674413AC0D4_C0840074_1E4AA.jpg
+https://photo.upc.edu.cn/__local/2/CD/74/F7E24EC0BBC225E194DDFA28D70_8871AD98_1E437.jpg
+打包请用 hall.spec，按本机修改 pathex 与 runtime_tmpdir。
+道路与楼栋轮廓 © OpenStreetMap contributors https://www.openstreetmap.org/copyright
+
+以下为前版说明与构建步骤，更新以本页开头为准。
+中国石油大学（华东）唐岛湾校区 · 研楼配色版
+根据提供的傍晚近照修改研一、研二、研三楼的立面材料。冷白主墙、石墨灰色带、深青灰楼梯间。灰色带覆盖范围按照片推定，日照方向与原照不同。窗型、层数、楼体位置和碰撞地图保留。
+U 循环切换公寓机位，第五处为研究生公寓。F 切换飞行与步行。Blender 相机 76 至 78 为新增观察点。
+打包请用 tone.spec，按本机修改 pathex 与 runtime_tmpdir。
+道路与楼栋轮廓 © OpenStreetMap contributors https://www.openstreetmap.org/copyright
+
+以下为前版说明与构建步骤，更新以本页开头为准。
+中国石油大学（华东）唐岛湾校区 · 公寓校正版
+进入游戏按 U 切换六个观察点。WASD 移动，F 切换步行和飞行。O 查看餐厅等前版改动，N 到二层，B 看实验楼。
+Blender 相机 70 至 75 为公寓观察点。公寓修改对照.html 含八组同机位游戏实景与参考链接。
+1 至 17 号学生公寓调整砖红墙、深绿色墙脚、浅色楼梯间和阳台。10 至 17 号楼增补四组过街长廊。
+18、19 号楼按公寓介绍修正为八层。门廊按西端外墙朝向和中线重新定位，校正 18 号楼上方楼号牌的位置。
+研一、研二、研三改为灰白分区，研三暂按航拍估算九层，留培楼改深灰蓝窗间墙。八处地图落点调整，22 栋公寓均已检查。
+楼体平面保留原有底图。不具备实测精度，连接位置、部分高度、窗数、色值与屋顶设备均含估算。
+测试脚本为 python dormtest.py 和 python aircheck.py。打包用 dorm.spec，使用时请按本机修改 pathex 与 runtime_tmpdir。
+学校公寓介绍转载 https://app.gaokaozhitongche.com/news/44130
+学校图片网 https://photo.upc.edu.cn/jlfj.htm
+东馆与研楼航拍 https://bp.bjkcsj.com/html/2023-03/1317.html
+道路与楼栋轮廓 © OpenStreetMap contributors https://www.openstreetmap.org/copyright
+
+以下为前版说明与构建步骤，更新以本页开头为准。
+中国石油大学（华东）唐岛湾校区 · 航拍核对版
+进入漫游后，F10 到唐岛湾餐厅东南角，沿楼梯上行，到平台折返，再从西侧的门进入二层。N 直接到二层。沿走廊向西直走可到民族餐厅。
+WASD 移动，鼠标转向，F 切换飞行。B 查看逸夫实验楼和工科楼群，J 到华东路，F12 到图书馆东馆。
+按字母 O 循环查看唐岛湾餐厅、玉兰苑、18号公寓北侧后勤服务大厅、创造太阳和餐厅南侧道路。Blender 共69个相机，最后五个与 O 键对应。
+更新细节见修改前后对照.html。新增后勤服务大厅外观，入口依步道推定。餐厅南侧调整两个车位并接通步道。门厅尺寸、绿化和车位根据模型空间估算，未经实测。已测试33处楼门前通道。
+后勤指南 https://hqc.upc.edu.cn/2026/0904/c22148a499027/page.htm
+参考资料
+学校校园设施 https://cie.upc.edu.cn/admission_cn/xysh1/xyss.htm
+学校报道 https://news.upc.edu.cn/xwwcs/info/1445/47037.htm
+学校航拍 https://www.upc.edu.cn/images/fengjing2026.jpg
+道路与楼栋轮廓 © OpenStreetMap contributors https://www.openstreetmap.org/copyright
+
+以下为前版说明与构建步骤，更新以本页开头为准。
+中国石油大学（华东）唐岛湾校区 · 餐厅与道路修正版
+进入漫游后，F10 到唐岛湾餐厅东南角，沿楼梯上行，到平台折返，再从西侧的门进入二层。N 直接到二层。沿走廊向西直走可到民族餐厅。
+WASD 移动，鼠标转向，F 切换飞行。B 查看逸夫实验楼和工科楼群，J 到华东路，F12 到图书馆东馆。
+Blender 含 64 个相机视角，最后四个是餐厅外观、平台、二层就餐区和民族餐厅入口。
+本版改造了32处楼门及门前通道，核查范围为相邻道路至距外墙约2.1米处。普通楼栋仅做外观。部分入口依据楼体轮廓与邻近道路推定，二层室内布局、立面细节和道路标线为模拟，未实测。
+参考资料
+学校校园设施 https://cie.upc.edu.cn/admission_cn/xysh1/xyss.htm
+学校报道 https://news.upc.edu.cn/xwwcs/info/1445/47037.htm
+学校航拍 https://www.upc.edu.cn/images/fengjing2026.jpg
+道路与楼栋轮廓 © OpenStreetMap contributors https://www.openstreetmap.org/copyright
+
+以下为前版说明与构建步骤，更新以本页开头为准。
+中国石油大学（华东）唐岛湾校区 · 实验楼精修版
+按 B 键循环切换逸夫楼东侧、会议区、B 座南侧、工科楼群、芳华路连廊和 E 座。按 F 切换飞行和步行，WASD 移动，鼠标转向。J 到华东路，F12 到图书馆东馆西入口。
+参考资料
+学校校园设施 https://cie.upc.edu.cn/admission_cn/xysh1/xyss.htm
+学校航拍 https://www.upc.edu.cn/images/fengjing2026.jpg
+B 座南侧抽油机历史照片 https://pe.upc.edu.cn/2012/0409/c20450a192647/page.htm
+道路与楼栋轮廓 © OpenStreetMap contributors https://www.openstreetmap.org/copyright
+部分立面、设备位置、楼高和绿植依据图像估算，未实测，抽油机按历史照片复原。实验楼仅制作外部。
+F12 到西侧入口，按 W 穿过拱廊和内院到门厅。入口轴线依道路与平面图对位推算。外观参考 https://bp.bjkcsj.com/html/2023-03/1317.html ，详见图 009、010、012、026、027。实景尺寸未经测绘。
+实验楼精修版  ·  按 J 到华东路，面向子元广场路口。模型将广场南缘退至横路以北，位置按校园平面图推算。执行 python roadcheck.py 可检查到荟萃苑与主图书馆的双向路线。下文和建筑核对页为原版资料。
+唐岛湾漫游 · 生活区精修版     /     中国石油大学（华东）
+Windows x64 第一人称室外漫游
+
+双击「唐岛湾漫游·餐厅与道路修正版.exe」。按回车、W 或点击“进入校园”。若电脑同时开着旧版，请看窗口标题中的“生活区精修版”。
+按 F12 到图书馆东馆，面朝拱廊按住 W 走进门厅。用鼠标转身或按住 S 退出。
+F1 到研二楼便利店，F10 到唐岛湾餐厅东南角楼梯。按 W 上第一跑，平台向左横移后回转，走第二跑到二楼门外。
+F2 到研究生公寓之间，按住 W 向西走，左侧是健身区。F3 到唐岛湾餐厅。
+F4 循环查看地球仪广场、能源报国@石大、蕴、物探81级景观石、校训石、时光隧道、研楼健身路径及唐岛湾餐厅。
+F5 东门，F6 北门，F7 西北门，F8 荟萃苑餐厅，F9 体育馆东侧上空。
+WASD 或方向键移动，鼠标转向，Shift 跑步，空格跳跃。R 回南门。Esc 暂停并释放鼠标。
+按 F 起飞或降落。主菜单点击“空中漫游”从南门外俯瞰，步行时按 F 从当前位置升空。按 Home 查看全校俯视图。
+飞行时 WASD 水平移动，E 或空格上升，Q 或 Ctrl 下降。Shift 加速，滚轮调节速度。L 切换楼名。接近屋顶时可先升高再前进。按 F 会寻找附近可步行地点落地，校外或水面上方会转移到场景内。R 回到南门地面。
+M 或 Tab 打开地图。鼠标在地图上滚轮缩放、左键拖动，右键飞往目标上空。点击浅色楼名飞去观察，深色编号与左栏地名可直接步行抵达。
+左右键或在左栏滚动翻页，按 1–8 选择当前页地点。地图关闭时数字键仍对应第一页。
+H 隐藏界面，F11 全屏，V 切换声音。足迹在当前游戏会话内生效。
+第 1 页    1 南门   2 文理楼   3 创造太阳   4 南教楼   5 子元广场   6 图书馆总馆   7 唐岛湾   8 海边栈桥
+第 2 页    1 体育馆   2 田径场   3 北门广场   4 讲堂群   5 基础实验楼   6 图书馆东馆   7 小黄山   8 唐岛湾餐厅
+第 3 页    1 荟萃苑餐厅   2 玉兰苑餐厅   3 18、19号公寓   4 研究生公寓   5 工科楼群   6 东门   7 游泳馆   8 训练馆
+第 4 页    1 逸夫实验楼   2 工科楼 E 座   3 校医院   4 西北门   5 南堂   6 求索园   7 学苑餐厅   8 国际交流中心
+
+本次修订
+按设计资料重建图书馆东馆拱廊、内院、退台屋顶和门厅。门外广场、首层与地形统一标高，实际高程和曲线为估算。
+移除研一附近的车位，研二楼西侧增设便利店，唐岛湾餐厅东南角补楼梯。便利店实际店名、门头颜色、楼梯外观和方向未获得实景近照确认。五处健身区共 139 件器械，研楼间 28 件，设备数量、类型和布置均为场景模拟。调整深度缓冲和远处窗格采样，减轻远景闪烁。
+调整研一、研二楼间距，按现场描述设置上下坡。校方报道确认楼间东侧设有健身设施。坡向、高差、器械排列与数量均为模拟。唐岛湾餐厅按两层重建，民族餐厅在二层西侧。调整路面接缝、停车位和围栏，在中心绿地设置时光隧道。未获得现状测绘图，楼距、路宽与车位为近似值。
+新东门位于珠江路与黄山路之间，进校右转可通往研究生公寓。荟萃苑为三层，左到二楼，右侧上三楼。校名与校训采用校方原稿轮廓生成三维网格。
+西北门斜向连接体育馆环路。荟萃苑外梯与雨棚退回人行道一侧，入口可上下楼。体育教学部统计表列出的 30 块篮球场、34 块排球场和 13 块网球场按分区重排。校门位置参照校方地图和路网，东门小房用途及地标的具体落点有推定成分，外观、校名墙、雨棚、绿化、围栏样式和局部开口均包含估计。
+
+范围与精度
+本版为唐岛湾校区室外场景，沿用光华大道版的南门、中轴和海岸。东馆可步行至门厅，其他室内空间未建模。地下游泳馆只表现地上入口，未做地下空间。
+校界内地图有 76 条建筑记录，包含门房、连廊和未标名附房。部分合并，未标名小构筑物有简化和省略。图书馆东馆外轮廓和小黄山地形依据航拍估算。部分宿舍、实验楼、附属设施共用立面构件。实际楼层、背面、入口、校外环境及植物不保证一致。此模型用于游览，不作实测或导航依据。
+建筑核对页汇总了实景资料链接、模型视图和每项地图记录的处理方式。部分沿用贴图来自公开资料，公开发布前应核实相应授权。
+地理数据为 © OpenStreetMap contributors，ODbL 1.0，https://www.openstreetmap.org/copyright
+校界 https://www.openstreetmap.org/way/222840628
+快照 https://raw.githubusercontent.com/huangdijia/3d-campus/main/data/sources/campuses/10425.json
+原始 school.json 与调整后的 footprints.json 位于源码包中。上述地图数据库及其衍生数据按 ODbL 1.0 提供。
+
+Blender 5.3.1
+「唐岛湾·生活区精修版.blend」已内嵌贴图，初始为图书馆东馆入口。相机集合含 64 个机位。选择相机，鼠标移到三维视图，按 Ctrl + 小键盘 0 切换，F12 渲染。
+实体视图用于编辑，树木以简化片面显示。按 Z 选择渲染预览可见透明树叶与贴图。
+工程按区域分组，带两位数前缀的新增建筑名称对应核对页序号。中心雕塑为原点，X 向入校右侧，Y 沿中轴向图书馆，Z 向上。坐标近似米。
+
+源代码与构建
+在 Windows x64、Python 3.10.11、RTX 4060 和 Blender 5.3.1 环境测试。使用 Windows 自带微软雅黑。以解压文件夹为工作目录。
+python -m pip install -r requirements.txt
+python game.py --library
+python verify_routes.py
+python game.py --check qa
+python -m PyInstaller --noconfirm --noupx --windowed --onefile --add-data "data;data" --icon data/tide.ico --name "唐岛湾漫游·餐厅与道路修正版" --hidden-import glcontext.wgl --hidden-import moderngl.mgl game.py
+
+更新几何后，按以下顺序重建。模型由 geometry.py 与 extension.py 联合生成，保留 data 文件夹中的源贴图。
+校名字形、校训字形与正文字形轮廓均已保存在 inscriptions.json，重建时无须联网。
+python geometry.py
+python prepare.py
+python roofs.py
+python cartography.py
+python audit.py
+python libcheck.py
+python stepscheck.py
+python newtests.py
+python gardencheck.py
+python shimmer.py check
+python eastcheck.py
+python plots.py
+可选预览脚本 enter.py 和 passage.py 另需 imageio-ffmpeg 和 opencv-python。导出漫游预览与 section.py 间距图时使用上两级目录的 outputs 文件夹。
+再调用 Blender，在本目录生成 TangdaoFlight.blend。下例是 PowerShell，可替换程序路径。make.py 默认使用 NVIDIA OptiX。
+& 'D:\blender.exe' -b --factory-startup --python-exit-code 2 -P make.py -- preview

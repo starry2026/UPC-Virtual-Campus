@@ -1,0 +1,71 @@
+﻿以下为扩建前的中轴工程资料，原有范围说明仅适用于旧版。
+
+中国石油大学（华东）校方航拍，南教楼西侧与海湾方向
+https://www.upc.edu.cn/images/fengjing2026.jpg
+半岛网，面向图书馆的雕塑航拍，供核对路口与树岛
+https://news.bandao.cn/a/1748045771401627.html
+https://mfs.bandao.cn/storage/mfs/68310fc62c76e90801794d1a.jpeg
+图说石大，南教楼转角实景与广场步行区
+https://photo.upc.edu.cn/__local/2/CD/74/F7E24EC0BBC225E194DDFA28D70_8871AD98_1E437.jpg
+https://photo.upc.edu.cn/__local/3/F7/BA/678B64CF324C938615F861BFA48_374444C6_23E8A.jpg
+https://photo.upc.edu.cn/__local/F/3C/CB/94D7948BBC5A834689E929D7685_AD095EBE_1EA7A.jpg
+图书馆方向的反向鸟瞰，参照视频封面
+https://www.youtube.com/watch?v=08WbRdoGCSM
+学校档案馆校园景观资料
+https://dag.upc.edu.cn/2019/0717/c14834a212795/page.htm
+校区示意图
+https://upce.upc.edu.cn/2018/0404/c8300a143081/pagem.htm
+https://hqc.upc.edu.cn/2026/0904/c22148a499027/page.htm
+
+建模依据与精度
+对照 2026 年后勤服务指南所附校区图、早期平面图、校方全景航拍，以及南门正面、侧面和校名墙近景。校门、绿带和雕塑中心共线，面向校内时逸夫楼和钟塔在左侧，文理楼、工科实验楼 E 座在右侧。外侧依次为前广场、滨海大道、滨海绿地和水面。门区参考以有双翼玻璃棚的照片为准。
+本工程采用局部坐标。X 正方向为从校外看向校内的右手侧，Y 正方向沿校园中轴指向图书馆，Z 正方向向上。坐标单位近似米。校园场景以雕塑中心为平面原点，校名墙中心设在 (0, -190)。校名墙黑石框总宽取 16.45，底座宽取 18.84，两侧门房中心取 X = ±22，翼端内缘取 X = ±9.25。数字是建模参数，来自图像比例估算，不能当作现场尺寸。
+没有竣工图或实测控制点。雨棚曲率、玻璃分格、门房背面、门区路面、花木和部分道路位置按图像推定；各建筑的间距、高度和侧后立面也有近似。该场景仅覆盖宣传镜头涉及的部分校园。视频中的反射、波浪、车辆动画和天空由 Blender 渲染。人物、绿植、校内设施和码头细节按场景需要补建，位置为近似。
+
+场景细节
+开场以南门校名墙和逸夫实验楼同框。实验室全称、办公地址依据实验室官网，按观看者反馈在进门左侧楼顶建模，红色横排字、具体位置和尺寸未从可辨认的现场近照得到确认。
+文理楼西入口按学校官网照片补建双跑直梯、中间平台、围栏、门廊、配套小台阶和单车。真实楼名字样通过 west3.jpg 局部投影。踏步数和玻璃细部均为目测推定。
+面海时的画面右侧按校图补建18、19号公寓，参考18号公寓的红橙框架、阳台、玻璃楼梯间和屋顶。校图上另标为研究生1至3号公寓的三栋楼在中轴另一侧、球场以北，随镜头转向时可见部分楼体。模型按公开图示表达相对位置，未核实当前实际住宿分配。
+唐岛湾远岸、林岛、滨海步道、近岸绿带、低层楼群和远处高层均按航拍印象概括，水面使用程序着色。岛屿、远岸的曲线与建筑细节为近似。镜头为虚拟相机路径。
+
+新增参考
+深层油气全国重点实验室，名称与地址
+https://skldog.upc.edu.cn/
+https://skldog.upc.edu.cn/2024/0605/c21356a433358/pagem.htm
+文理楼，校方实景
+https://www.upc.edu.cn/info/1120/1633.htm
+https://www.upc.edu.cn/info/1120/1634.htm
+https://www.upc.edu.cn/__local/3/46/9F/AD5CC08BF367CEA0D166E9F4835_610E8C9D_3B5FA4.jpg
+公寓编号及外观参考
+https://hqc.upc.edu.cn/2025/0818/c22148a469021/page.htm
+https://app.gaokaozhitongche.com/news/44130
+校区航拍与海湾环境
+https://www.eol.cn/shandong/sdgd/202604/t20260423_2730321.shtml
+https://www.upc.edu.cn/images/fengjing2026.jpg
+
+门区公开资料
+校方后勤管理与保障处《2026级新生后勤服务指南》附件中的唐岛湾校区图
+https://hqc.upc.edu.cn/2026/0904/c22148a499027/page.htm
+https://hqc.upc.edu.cn/_upload/article/images/c4/28/2cdddd35421aa51755626fd55755/46f19c82-361a-4af5-af0f-77821e77fb7d.jpg
+中国教育在线，南门正面
+https://www.eol.cn/shandong/sdgd/202405/W020240527531424340145.jpg
+China University Information，校外广角
+https://www.chinauinfo.com/china-university-of-petroleum2.html
+WiseAdmit，雨棚侧仰视
+https://www.wiseadmit.io/universities/china-university-of-petroleum-huadong
+高德地图地点图片，校名墙近景，gate.jpg 用于校名墙表面纹理和浅浮雕
+https://ditu.amap.com/place/B021409RZ3
+https://aos-comment.amap.com/B021409RZ3/comment/content_media_external_file_422_1765171809215_68450885.jpg
+早期校园平面示意，辅助判断门区及中轴相对位置
+https://docs.kaoyan.com/jpg/12/1119eb7e785f2d8e.jpg
+其他参考与贴图来源
+校区平面图  https://upce.upc.edu.cn/2018/0404/c8300a143081/pagem.htm
+学校官网校园临海全景  https://www.upc.edu.cn/images/fengjing2026.jpg
+中国石油大学（华东）图片网  https://photo.upc.edu.cn/jlfj.htm
+《石大晴天航拍》  https://photo.upc.edu.cn/__local/3/F7/BA/678B64CF324C938615F861BFA48_374444C6_23E8A.jpg
+《雨后石大》  https://photo.upc.edu.cn/__local/8/5C/E0/310CB169BBC57FC2E68C6588269_68AF9897_C77ED.jpg
+《创造太阳2》 陈勇摄  https://photo.upc.edu.cn/__local/F/E0/29/93AF2E98B8CE54FB07B8E38F51D_D9438A57_1B9DE.jpg
+
+
+原照片版权归相应权利人所有，未单独取得公开传播授权。发布或分发前请确认使用许可。
+

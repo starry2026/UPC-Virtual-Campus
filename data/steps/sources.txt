@@ -1,0 +1,58 @@
+Campus footsteps
+Footsteps on different surfaces, compiled by congusbongus
+https://opengameart.org/content/footsteps-on-different-surfaces
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Edits: converted to 24 kHz mono, trimmed, level matched, equalized, varied pitch and convolved with room reflections. Sources below.
+boots
+Derived from footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+grass
+Derived from footstep-grass.wav by swuing
+https://freesound.org/people/swuing/sounds/38874/
+
+http://creativecommons.org/licenses/by/3.0/
+tile
+Derived from footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+And Squeaky footstep.wav from ceberation
+https://freesound.org/people/ceberation/sounds/235524/
+
+http://creativecommons.org/licenses/by/3.0/
+wood
+Derived from footstep-wood.wav by swuing
+https://freesound.org/people/swuing/sounds/38876/
+
+http://creativecommons.org/licenses/by/3.0/
+metal
+Derived from fboots on aluminum ladder 01 by Eelke
+https://freesound.org/people/Eelke/sounds/462598/
+
+http://creativecommons.org/licenses/by/3.0/
+gravel
+Derived from Pack: Gravel Footsteps by Ali_6868
+https://freesound.org/people/Ali_6868/packs/21608/
+
+https://creativecommons.org/publicdomain/zero/1.0/
+water
+Derived from Water Footsteps by EminYILDIRIM
+https://freesound.org/people/EminYILDIRIM/sounds/608663/
+
+And footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+4 dry snow steps by qubodup, CC0
+https://opengameart.org/content/4-dry-snow-steps
+Recorded by Iwan "qubodup" Gabovitch some lousy winter 2008/2009 in Berlin, Germany.
+
+Cut into sounds by the same for opengameart.org and parpg.net in August 2009.
+
+These sounds are very quiet and you will have to normalize them using for example Audacity <http://www.audacity.sf.net/> or Sox <http://sox.sf.net> (for Sox see "Sox script for normalizing and converting mp3 & wav files to an Asterisk friendly format" <http://www.voip-info.org/wiki/view/sox>)
+
+Also note that the sounds have a sample rate of 96000, this might cause problems with some soundcards and should be cut down to 44100 I guess.
+
+Do what you want with them or see the license as "Public Domain Dedication" or "CC0".

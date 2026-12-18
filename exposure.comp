@@ -1,0 +1,79 @@
+#version 430
+layout(local_size_x=8,local_size_y=8) in;
+struct Node{vec4 a;vec4 b;};
+struct Tri{vec4 p;vec4 u;vec4 v;};
+layout(std430,binding=0) readonly buffer Bvh {Node nodes[];};
+layout(std430,binding=1) readonly buffer Mesh {Tri mesh[];};
+layout(std430,binding=2) readonly buffer Facade {vec4 surface[];};
+layout(std430,binding=3) readonly buffer Jobs {uvec4 tasks[];};
+layout(std430,binding=4) writeonly buffer Atlas {uint exposure[];};
+layout(std430,binding=5) buffer Partial {vec4 histories[];};
+uniform int total,samples,task0,ray0;
+const float farLimit=9.48;
+float trace(vec3 P,vec3 ray){
+ vec3 inv=1./(ray+vec3(1.e-14));
+ int j=0;float best=farLimit;
+ // Keep the worst-case work per invocation bounded even at coplanar crossings.
+ for(int traversal=0;traversal<620&&j<total;traversal++){
+  Node n=nodes[j];
+  vec3 a=(n.a.xyz-P)*inv,b=(n.b.xyz-P)*inv;
+  vec3 u=min(a,b),v=max(a,b);
+  if(max(max(u.x,u.y),max(.001,u.z))>min(min(v.x,v.y),min(best,v.z))){
+   j=max(j+1,int(n.b.w));continue;
+  }
+  j++;int first=int(n.a.w);
+  if(first<0)continue;
+  if(first+4>=mesh.length())return best;
+  for(int i=0;i<5;i++){
+   Tri t=mesh[first+i];vec3 h=cross(ray,t.v.xyz);
+   float det=dot(t.u.xyz,h);if(abs(det)<1.e-8)continue;
+   vec3 rel=P-t.p.xyz;
+   float U=dot(rel,h)/det;if(U<.0||U>1.)continue;
+   vec3 k=cross(rel,t.u.xyz);
+   float V=dot(ray,k)/det;if(V<.0||V+U>1.)continue;
+   float d=dot(k,t.v.xyz)/det;if(d>.001&&d<best)best=d;
+  }
+  if(best<.042)return best;
+ }
+ return best;
+}
+uint mixBits(uint r){
+ r^=r>>16;r*=0x7feb352du;r^=r>>15;r*=0x846ca68bu;r^=r>>16;return r;
+}
+void main(){
+ uvec4 j=tasks[uint(task0)+gl_WorkGroupID.x];
+ ivec2 dim=ivec2(j.y&65535u,j.y>>16),offset=ivec2(j.x&65535u,j.x>>16);
+ ivec2 ij=ivec2(gl_LocalInvocationID.xy)+ivec2(j.z&65535u,j.z>>16);
+ if(any(greaterThanEqual(ij,dim)))return;
+ int id=int(j.w)*3;
+ vec4 a=surface[id],b=surface[id+1],c=surface[id+2];
+ vec3 X=a.xyz,U=vec3(a.w,b.xy),V=vec3(b.zw,c.x),N=normalize(c.yzw);
+ vec2 xy=vec2(ij)/vec2(dim-1);
+ vec2 seam=.021/max(vec2(length(U),length(V)),vec2(.097));
+ xy=mix(seam,1.-seam,xy);
+ vec3 P=X+xy.x*U+xy.y*V+N*.018;
+ vec3 basis=normalize(U),side=normalize(cross(N,basis));
+ int at=offset.x+ij.x+(offset.y+ij.y)*8192;
+ float phase=6.2831853*float(mixBits(uint(at))&65535u)/65535.;
+ int partial=int(gl_WorkGroupID.x)*64+int(gl_LocalInvocationIndex);
+ vec3 total0=ray0==0?vec3(0.):histories[partial].xyz;
+ float amb=total0.x,sky=total0.y,norm0=total0.z;
+ for(int step0=0;step0<4;step0++){
+  int i=ray0+step0;
+  if(i>=samples)break;
+  float u=(float(i)+.5)/float(samples);
+  float k=phase+float(i)*2.39996323;
+  vec3 D=N*sqrt(1.-u)+(basis*cos(k)+side*sin(k))*sqrt(u);
+  float d=trace(P,D);
+  float visible=d/(d+.74)*1.0781;
+  amb+=visible;
+  float w=.068+pow(max(.0,D.z),2.);
+  sky+=smoothstep(.015,2.84,d)*w;norm0+=w;
+ }
+ histories[partial]=vec4(amb,sky,norm0,0.);
+ if(ray0+4<samples)return;
+ uint a0=uint(clamp(floor(amb*63./float(samples)+.5)*4.+3.,3.,255.));
+ uint a1=uint(clamp(floor(sky*31./norm0+.5)*8.+7.,7.,255.));
+ exposure[at]=a0+(a1<<8);
+}
+

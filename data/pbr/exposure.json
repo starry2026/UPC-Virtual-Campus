@@ -1,0 +1,10 @@
+{
+  "engine": "OpenGL compute, triangle BVH",
+  "samples": 128,
+  "width": 8192,
+  "height": 7936,
+  "quads": 372017,
+  "density": 6.1,
+  "coverage": 63149208,
+  "tag": "4c31c7330b1d05558bc382034dbbe6993b1eb8b5351bf1c32ddc2c8421d864df"
+}

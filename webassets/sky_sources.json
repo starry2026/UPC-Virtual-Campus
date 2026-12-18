@@ -1,0 +1,34 @@
+{
+  "stars.exr": {
+    "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr",
+    "sha256": "dc6c4f413e85707a29a25a9451148154554ecca2c996f84fa8f47b65ef9ff7c4"
+  },
+  "galaxy.jpg": {
+    "url": "https://cdn.eso.org/images/large/eso0932a.jpg",
+    "sha256": "60400c92c54b7c1bd12299c69e83b16e5b6256e7dabacc478c021758ecd28179"
+  },
+  "carina.jpg": {
+    "url": "https://cdn.esawebb.org/archives/images/large/weic2205a.jpg",
+    "sha256": "99771479d4d83f439c95792b54069e7fd368f416c021346b1aa85058b3ca4d79"
+  },
+  "8k_moon.jpg": {
+    "url": "https://www.solarsystemscope.com/textures/download/8k_moon.jpg",
+    "sha256": "d1875bcec83588ca25e4802e576f6bb9f88b39e1e403cb41ff55867419c54796"
+  },
+  "saturn.jpg": {
+    "url": "https://www.solarsystemscope.com/textures/download/2k_saturn.jpg",
+    "sha256": "54a900ca9bf7ab62e70f862852759abdf342e6d6436a95a2fe9ebdb6bcd3bbac"
+  },
+  "jupiter.jpg": {
+    "url": "https://www.solarsystemscope.com/textures/download/8k_jupiter.jpg",
+    "sha256": "0bd844bf20822c4e3e80882b077859833c0dac44c7e4e1e0cd63d1b1b6d43085"
+  },
+  "charontrue.jpg": {
+    "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia19/pia19968/PIA19968.jpg?w=2500",
+    "sha256": "54a9fa377470d97199523ff29088ef8896ef44daa799b28afca96d99c93d15b5"
+  },
+  "earth.exr": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/4k/kloofendal_48d_partly_cloudy_puresky_4k.exr",
+    "sha256": "c63773fc7392f0fcac48edc48e1fd72afd79b1e1033c9618c7b0dc3f19313a16"
+  }
+}

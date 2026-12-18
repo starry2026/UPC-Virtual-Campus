@@ -1,0 +1,33 @@
+唐岛湾漫游  /  星际校园
+校园模型与天体为艺术合成，天体大小、位置、亮度和颜色按漫游构图调整。火星场景两颗卫星使用月面纹理模拟。
+Earth daylight based on Kloofendal 48d Partly Cloudy (Pure Sky), Poly Haven, CC0
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+Deep Star Maps 2020 — NASA Scientific Visualization Studio, Ernie Wright
+https://svs.gsfc.nasa.gov/4851/
+Charon in Enhanced Color, PIA19968 — NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute
+https://science.nasa.gov/resource/charon-in-enhanced-color/
+Milky Way panorama — ESO/S. Brunier, CC BY 4.0
+https://www.eso.org/public/images/eso0932a/
+Cosmic Cliffs in Carina, Webb NIRCam — NASA, ESA, CSA, STScI
+https://esawebb.org/images/weic2205a/
+Moon, Saturn and Jupiter maps — Solar System Scope, CC BY 4.0
+https://play.solarsystemscope.com/textures/
+https://creativecommons.org/licenses/by/4.0/
+Three.js r180, MIT. Physical BRDF, LightProbe irradiance and ACES tone mapping, adapted for native OpenGL and WebGL. See data/pbr/three-license.txt.
+https://github.com/mrdoob/three.js/tree/r180/src/renderers/shaders/ShaderChunk
+深层油气全国重点实验室标识取自官网。标识归原单位所有，牌架位置及结构为模型估算。
+https://skldog.upc.edu.cn/_upload/tpl/08/17/2071/template2071/images/logo.png
+
+
+星际校园 · 风雪与异星    2026-12-16
+冰裂星、熔岩星、双环星和黑洞均为原创的球面着色合成。无天文尺度含义。
+星点底图由 NASA SVS / Ernie Wright 提供，银河全景来自 ESO / S. Brunier，行星表面的月面与木星纹理由 Solar System Scope 提供，均见上文链接。已重投影、着色和合成。
+船底座使用 Webb 天文照片作为低亮度远景，为适应地平线重新投影、淡化边缘并调整曝光。火星卫星为模拟。
+The Cosmic Cliffs, NIRCam. NASA, ESA, CSA, and STScI
+https://esawebb.org/images/weic2205a/  ·  https://creativecommons.org/licenses/by/4.0/
+雨云和雾层、冰裂、熔岩、双环、极光与黑洞光环通过本地 GPU 程序生成。
+
+月夜与降临
+月球颜色和高程来自 NASA Scientific Visualization Studio，CGI Moon Kit，Ernie Wright，NASA/GSFC/Arizona State University，LRO WAC 与 LOLA。
+https://svs.gsfc.nasa.gov/4720/
+星点来自 NASA SVS 的 Deep Star Maps 2020。月亮视直径为艺术放大，光照与校园构图配合。蚀星与飞船为本项目虚构设计。

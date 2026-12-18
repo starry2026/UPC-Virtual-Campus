@@ -1,0 +1,134 @@
+#version 430
+// Fixed geometry. Stackless BVH traversal keeps one ray per invocation live.
+layout(local_size_x=8,local_size_y=8) in;
+struct Box {vec4 a;vec4 b;vec4 c;vec4 d;};
+struct Node {vec4 lo;vec4 hi;};
+struct Emit {vec4 p;vec4 e;};
+layout(std430,binding=0) readonly buffer B {Box shape[];};
+layout(std430,binding=1) readonly buffer N {Node nodes[];};
+layout(std430,binding=2) readonly buffer T {uvec4 tiles[];};
+layout(std430,binding=3) readonly buffer L {Emit lights[];};
+layout(rgba8,binding=0) uniform writeonly image2D target;
+layout(rgba8,binding=1) uniform writeonly image2D indirect;
+uniform int nNodes,nLights,task0,samples;
+const float PI=3.141592654;
+mat3 orient(Box q){
+ return mat3(q.c.x,q.c.y,0.,-q.c.y,q.c.x,0.,0.,0.,1.)*mat3(1.,0.,0.,0.,q.c.z,q.c.w,0.,-q.c.w,q.c.z);
+}
+bool boundHit(vec3 origin,vec3 inv,vec3 a,vec3 b,float reach){
+ vec3 k=(a-origin)*inv,j=(b-origin)*inv;
+ vec3 l=min(k,j),h=max(k,j);
+ return max(max(l.x,l.y),max(l.z,.0))<min(min(h.x,h.y),min(h.z,reach));
+}
+bool openRay(vec3 O,vec3 D,float farthest,int me){
+ vec3 I=1./(D+vec3(1.e-12));int i=0;
+ while(i<nNodes){
+  Node a=nodes[i];
+  if(boundHit(O,I,a.lo.xyz,a.hi.xyz,farthest)){
+   int k=int(a.lo.w);
+   if(k>=0 && k!=me){
+    Box b=shape[k];
+    if(b.d.x<.5)return false;
+    mat3 R=orient(b);
+    vec3 Q=(O-b.a.xyz)*R,V=D*R;
+    if(boundHit(Q,1./(V+vec3(1.e-12)),-b.b.xyz,b.b.xyz,farthest))return false;
+   }
+   i++;
+  }else i=int(a.hi.w);
+ }
+ return true;
+}
+// Closest reflected diffuse colour. Traverse the same BVH as the shadow rays
+// but shorten the search bound at every hit, including rotated surfaces.
+vec3 gather(vec3 O,vec3 D,int me,out float reach){
+ vec3 I=1./(D+vec3(1.e-12));int i=0,hit=-1;reach=4.65;
+ vec3 hitN=vec3(0.);
+ while(i<nNodes){
+  Node a=nodes[i];
+  if(!boundHit(O,I,a.lo.xyz,a.hi.xyz,reach)){i=int(a.hi.w);continue;}
+  int k=int(a.lo.w);i++;
+  if(k<0||k==me)continue;
+  Box b=shape[k];mat3 R=orient(b);vec3 Q=(O-b.a.xyz)*R,V=D*R;
+  vec3 h=1./(V+vec3(1.e-12)),l=h*(-Q-b.b.xyz),r=h*(-Q+b.b.xyz);
+  vec3 mn=min(l,r),mx=max(l,r);
+  float d=max(.0,max(max(mn.x,mn.y),mn.z));
+  if(d>=min(reach,min(mx.x,min(mx.y,mx.z))))continue;
+  reach=d;hit=k;
+  int j=mn.z>max(mn.x,mn.y)?2:(mn.x>mn.y?0:1);
+  hitN=-R[j]*sign(V[j]);
+ }
+ if(hit<0)return vec3(.338,.372,.42);
+ vec3 rho=shape[hit].d.yzw;vec3 pos=O+reach*D;
+ if(reach<.006)return vec3(.04);
+ float w=.215+.13*max(hitN.z,0.);
+ // Incident radiance from a sampled emitter at this secondary point.
+ float largest=.0;vec3 outgoing=vec3(0.);bool sky=false;
+ for(int m=0;m<nLights;m++){
+  Emit lamp=lights[m];vec3 delta=lamp.p.xyz-pos;
+  float d2=dot(delta,delta);if(d2>53.)continue;
+  float f=dot(hitN,delta)*inversesqrt(d2+.001);
+  f*=lamp.e.w/(d2+2.8);
+  if(f>largest){largest=f;outgoing=delta;sky=lamp.p.w>.5;}
+ }
+ float ds=length(outgoing);
+ if(largest>.034&&ds>.13&&openRay(pos+.011*hitN,outgoing/ds,ds-.121,hit)){
+  vec3 c=sky?vec3(.77,.904,1.09):vec3(1.023,.984,.875);
+  return rho*(vec3(w)+c*min(1.,largest)*.93);
+ }
+ return rho*w;
+}
+uint wang(uint val){
+ val^=val>>16; val*=0x7feb352du; val^=val>>15; val*=0x846ca68bu; val^=val>>16;
+ return val;
+}
+void main(){
+ uvec4 id=tiles[uint(task0)+gl_WorkGroupID.x];
+ ivec2 xy=ivec2(id.x&65535u,id.x>>16),size=ivec2(id.y&65535u,id.y>>16);
+ ivec2 ij=ivec2(gl_LocalInvocationID.xy)+ivec2(id.z&65535u,id.z>>16);
+ if(any(greaterThanEqual(ij,size)))return;
+ int face=int(id.w)%6,me=int(id.w)/6,axis=face/2;
+ Box q=shape[me];mat3 R=orient(q);
+ float s=face%2==0?-1.:1.;
+ vec3 N0=R[axis]*s;
+ int u=(axis+1)%3,v=(axis+2)%3;
+ vec3 U=R[u],V=R[v];
+ vec2 ts=vec2(ij)/vec2(max(size-1,ivec2(1)));
+ vec2 p=(2.*ts-1.)*max(vec2(.0004),vec2(q.b[u],q.b[v])-vec2(.0047));
+ vec3 P=q.a.xyz+U*p.x+V*p.y+N0*(q.b[axis]+.009);
+ float phase=6.2831853*(float(wang(id.w*381213u+uint(ij.x+3341*ij.y))&65535u)/65536.);
+ float a=0.;vec3 bounce=vec3(0.);
+ int second=max(1,samples/4);
+ for(int j=0;j<samples;j++){
+  float r2=(float(j)+.5)/float(samples);
+  float angle=phase+2.39996323*float(j);
+  vec3 ray=(sin(angle)*U+cos(angle)*V)*sqrt(r2)+N0*sqrt(1.-r2);
+  if(j%4==0&&j/4<second){
+   float reach;
+   bounce+=gather(P,ray,me,reach);
+   a+=float(reach>.94);
+  }else a+=float(openRay(P,ray,.94,me));
+ }
+ a/=float(samples);
+ vec2 flux=vec2(0.);
+ for(int j=0;j<nLights;j++){
+  Emit lamp=lights[j];vec3 delta=lamp.p.xyz-P;
+  float d2=max(.012,dot(delta,delta));
+  bool win=lamp.p.w>.5;
+  float ang=max(.0,dot(N0,delta)*inversesqrt(d2));
+  float direction=win?1.:clamp(delta.z*inversesqrt(d2)+.25,.0,1.);
+  float power=direction*max(ang,.08)*lamp.e.w/(d2+2.8);
+  if(power<.014)continue;
+  int rays=win?samples:max(4,samples/3);
+  float occ=0.;
+  for(int i=0;i<rays;i++){
+   vec2 rnd=fract(vec2(.75487766625,.56984029099)*float(i)+vec2(.716,.221)+phase*vec2(.07,.035));
+   vec3 point=delta+lamp.e.xyz*(vec3(rnd.x,rnd.y,rnd.y)-.5);
+   float d=length(point);
+   occ+=float(dot(N0,point)>-.002 && openRay(P,point/max(d,.0001),d-.124,me));
+  }
+  flux[win?1:0]+=power*occ/float(rays);
+ }
+ vec3 result=clamp(vec3(a,flux),.0,1.);
+ imageStore(target,xy+ij,vec4(result,1.));
+ imageStore(indirect,xy+ij,vec4(sqrt(clamp(bounce/float(second),0.,1.)),1.));
+}

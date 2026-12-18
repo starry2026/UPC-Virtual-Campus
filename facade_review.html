@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>唐岛湾 · 外立面与月夜</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#090f16;color:#eef1f3;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif;--c:#a5e6d1}body{margin:auto;max-width:1512px;padding:24px 4vw 48px}a{color:var(--c);text-decoration:none}a:hover{text-decoration:underline}header,main,.split,nav{display:flex;gap:18px;justify-content:space-between;align-items:center}header{padding-bottom:17px;border-bottom:1px solid #263645}nav{font-size:14px;flex-wrap:wrap;justify-content:start}
+small{color:#98b0c4;font-weight:500;letter-spacing:.085em}h1{font-size:clamp(24px,3.1vw,41px);font-weight:570;line-height:1.16;margin:11px 0}
+p{color:#a5b6c3;margin:6px 0 17px}.split{gap:8px}button{font:inherit;background:transparent;color:#b9c9d4;border:1px solid transparent;cursor:pointer;padding:8px 14px;border-radius:5px}
+button:hover{background:#233443;color:white}button.active{background:#a5e6d1;color:#081520}button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:2px}
+main{margin:27px 0 10px;align-items:center}main>nav{gap:3px}figure{position:relative;background:#111d28;aspect-ratio:16/9;margin:0;overflow:hidden;border-radius:7px;border:1px solid #2b3846}figure img,video{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;user-select:none;pointer-events:none}video{pointer-events:auto;background:#000}
+#old{clip-path:inset(0 calc(100% - var(--left)) 0 0)}.line{position:absolute;top:0;bottom:0;left:var(--left);border-left:2px solid #fffc;pointer-events:none}.line i{position:absolute;top:49%;left:-21px;font-size:20px;font-style:normal;color:#102235;background:#e1fff4;border-radius:50%;width:40px;line-height:40px;text-align:center;box-shadow:0 0 15px #0004}
+#labels span{position:absolute;top:13px;left:12px;background:#06101cd6;padding:4px 12px;border-radius:5px;color:white;font-size:13px}#labels span+span{left:auto;right:12px}input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}figure:focus-within{outline:2px solid var(--c)}
+#gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(149px,45%),1fr));gap:14px;margin:21px 0 24px}
+#gallery button{padding:0;overflow:hidden;background:#111b27;text-align:left;font-size:14px;color:#cfdae0;border-radius:6px}#gallery button span{display:block;padding:9px 11px}
+#gallery img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}#gallery button.active{border:1px solid var(--c);color:var(--c);background:#173031}
+.foot{border-top:1px solid #263645;padding-top:16px;color:#869fb2;font-size:13px}#hint{margin:10px 0}b{font-weight:530;letter-spacing:.04em}
+@media(max-width:850px){header,main{flex-wrap:wrap;gap:10px}main{margin:18px 0 10px}#gallery{gap:10px}nav{gap:13px}.split{align-items:start;flex-wrap:wrap}button{font-size:14px;padding:8px 11px}body{padding-top:16px}p{font-size:13px;margin:4px 0 12px}}
+</style>
+<header><b>中国石油大学（华东）　/　唐岛湾</b><nav><a href="楼宇导览.html">逐楼查看</a><a href="../星际校园·Three.js自由飞行.html">开始 Three.js 漫游 ↗</a></nav></header>
+<main><div><small id="tag">RTX 4060　/　实时漫游实拍</small><h1 id="name"></h1></div><nav id="sections" aria-label="实景分类"><button>外立面对比</button><button>日夜光照</button><button>月夜与降临</button><button>实机视频</button></nav></main>
+<figure id="frame" style="--left:43%">
+<img id="photo" alt="当前实景"><div id="labels"><img id="old" alt="同机位对比实景"><span id="a">更新前</span><span id="b">更新后</span><div class="line"><i>↔</i></div><input id="slide" type="range" aria-label="拖动分界线对比画面" min="0" max="100" value="43"></div>
+<video id="video" hidden controls playsinline preload="metadata"></video>
+</figure>
+<div class="split"><p id="hint"></p><nav><a id="full" href="" target="_blank">打开原图 ↗</a><a id="go" target="_blank" href="">去这里漫游 ↗</a></nav></div>
+<div id="gallery"></div>
+<div class="foot">图片和视频直接取自本机实时渲染。漫游默认进入月夜，按 X 切换到降临，按 9 切换晴天、下雨和下雪。楼层、房型和建筑细件为漫游模拟。月面采用 <a href="https://svs.gsfc.nasa.gov/4720/">NASA CGI Moon Kit</a>，视直径作了艺术放大。蚀星与母舰为虚构设计。</div>
+<script>
+const groups=GALLERY_DATA,by=id=>document.getElementById(id);
+const frame=by('frame'),gallery=by('gallery'),sections=by('sections'),video=by('video'),slide=by('slide');
+let group=0,item=0;
+function active(box,i){Array.from(box.children).forEach((b,k)=>{b.classList.toggle('active',k===i);b.setAttribute('aria-pressed',k===i?'true':'false')})}
+function show(i){
+ item=i;const entry=groups[group][i],movie=!!entry.video;
+ active(gallery,i);by('name').textContent=entry.name;by('tag').textContent='RTX 4060　 /　'+entry.format;
+ video.pause();video.hidden=!movie;
+ if(movie){video.poster=entry.image;video.src=entry.video}else{video.removeAttribute('src');video.load()}
+ by('photo').hidden=movie;by('photo').src=entry.image;by('photo').alt=entry.name;
+ by('labels').hidden=!entry.old;
+ if(entry.old){by('old').src=entry.old;by('a').textContent=group?'晴昼':'更新前';by('b').textContent=group?'月夜':'更新后'}
+ by('hint').textContent=entry.text;
+ by('full').href=entry.video||entry.image;by('full').textContent=movie?'打开视频 ↗':'打开原图 ↗';
+ by('go').hidden=entry.door==null;by('go').href='../星际校园·Three.js自由飞行.html#door-'+entry.door;
+}
+function openGroup(n){
+ group=n;active(sections,n);gallery.replaceChildren();
+ groups[n].forEach((entry,i)=>{
+ const b=document.createElement('button'),img=new Image(),label=document.createElement('span');
+ img.alt='';img.src=entry.image;img.loading='lazy';label.textContent=entry.label;b.append(img,label);b.onclick=()=>show(i);gallery.append(b)
+ });show(0)
+}
+slide.oninput=()=>frame.style.setProperty('--left',slide.value+'%');
+Array.from(sections.children).forEach((b,k)=>b.onclick=()=>openGroup(k));
+onkeydown=e=>{if(e.target===video||e.target===slide)return;const offset={ArrowRight:1,ArrowLeft:-1}[e.key];if(offset)show((item+groups[group].length+offset)%groups[group].length)};
+openGroup(({night:1,sky:2,film:3})[location.hash.slice(1)]||0)
+</script></html>

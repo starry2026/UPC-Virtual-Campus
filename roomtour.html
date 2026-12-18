@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>唐岛湾校区 · 楼宇漫游实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f34;background:#f3f3ef;font:15px/1.55 "Microsoft YaHei",sans-serif}button,a,input,select{font:inherit}button,select{cursor:pointer}button{border:0;background:none;color:inherit}a{color:#11605b;text-underline-offset:4px}button:focus-visible,a:focus-visible{outline:3px solid #efad69;outline-offset:3px}
+.wrap{max-width:1530px;margin:auto;padding:0 clamp(16px,3.7vw,58px)}
+header{padding:22px 0;background:#0d333c;color:#f9f7ee}header .wrap,.bar,.row,.stats,.control{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:space-between}header strong{font-size:18px;letter-spacing:.03em}header span{color:#94c5bf;font-size:13px}
+.top a{color:#e3eee7;text-decoration:none;margin-left:17px;font-size:14px}
+main{padding:27px 0}h1,h2,p{margin:0}h1{font-size:clamp(25px,2.2vw,37px);font-weight:600;letter-spacing:.04em}h2{font-size:clamp(21px,2vw,30px)}.sub{color:#557176;font-size:14px}
+.stats{gap:16px;font-size:14px;color:#3a5e62}.stats strong{font-size:24px;font-weight:500;color:#104945;margin-right:4px;font-variant-numeric:tabular-nums}
+.layout{display:grid;grid-template-columns:minmax(245px,23.8%) minmax(0,1fr);gap:clamp(20px,2.7vw,44px);margin-top:24px}
+aside,article{min-width:0}aside{background:#fff;border:1px solid #dce4df;border-radius:16px;overflow:hidden;align-self:start}
+.filter{padding:14px;display:grid;gap:9px}input,select{width:100%;border:1px solid #d1dcd6;border-radius:8px;padding:10px 12px;outline-color:#197266;min-width:0;background:#f9faf6;color:#233c40}
+#list{max-height:min(68vh,811px);overflow:auto;scrollbar-width:thin}#list button{display:flex;width:100%;text-align:left;align-items:center;gap:10px;border-top:1px solid #eef0ec;padding:12px 15px}#list button:hover{background:#ecf4ed}#list button[aria-current=true]{background:#d5ece4;box-shadow:inset 4px 0 #127263;color:#0e5449}#list small{display:block;font-size:12px;color:#698085}#list .n{font-size:12px;color:#688284;font-variant-numeric:tabular-nums}
+#title{line-height:1.27}.row{margin:0 0 12px}#facts{margin-top:5px;color:#587377;font-size:14px}
+.link{display:inline-block;text-decoration:none;background:#12635c;border-radius:9px;color:#fff;padding:11px 16px;font-size:15px}.link:hover{background:#134a4a}figure{margin:0;position:relative;border-radius:14px;overflow:hidden;background:#0d3038}.photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}figcaption{display:flex;align-items:center;justify-content:space-between;padding:13px 17px;gap:13px;color:#f4f4ee}figcaption span{font-size:14px}figcaption a{color:#c0dfd7;white-space:nowrap;font-size:13px}.control{gap:8px}.control button{color:#fcfcf7;background:#31545c;border-radius:6px;padding:3px 12px}#count{font-size:13px;color:#baddd7}
+nav{display:flex;gap:9px;overflow-x:auto;scrollbar-width:thin;padding:10px 0 8px}nav button{flex:0 0 123px;text-align:left;white-space:nowrap;border-radius:8px;padding:4px 4px 6px;border:2px solid transparent;font-size:13px}nav button:hover,nav button[aria-current=true]{border-color:#197268;background:#fff}nav img{display:block;object-fit:cover;width:115px;height:62px;border-radius:4px;margin-bottom:4px}
+nav span{padding-left:4px}.guide{padding:15px 18px;border-radius:12px;background:#e7ebe5;margin:15px 0 10px;font-size:14px;color:#3b575a}kbd{background:#fff;border:1px solid #c8d8d4;padding:1px 6px;border-radius:4px;color:#123c40;font-family:inherit}footer{margin:24px 0 46px;padding-top:18px;font-size:14px;color:#5a7170;border-top:1px solid #cedad4}footer p{margin:7px 0}footer a{margin-right:12px}dialog{padding:0;background:#08181c;border:0;color:#fff;max-width:96vw;max-height:95vh}dialog::backdrop{background:#0b1b20df}dialog img{display:block;max-width:94vw;max-height:86vh}dialog button{padding:10px 20px;float:right}
+@media(max-width:810px){.layout{grid-template-columns:1fr;margin-top:15px;gap:15px}header{padding:13px 0}.top a{margin:0 13px 0 0}main{padding-top:18px}.filter{grid-template-columns:1.15fr 1fr;padding:9px}#list{max-height:154px}#list button{padding:8px 13px}#list small{display:inline;margin-left:6px}.stats{gap:9px}.stats strong{font-size:18px}.stats,.sub{font-size:12px}.control{gap:5px}.control button{padding:4px 9px}figcaption{flex-wrap:wrap;padding:11px}.link{padding:8px 11px}.row{gap:8px}}
+</style></head>
+<body><header><div class="wrap"><div><strong>中国石油大学（华东）</strong>　<span>唐岛湾校区</span></div><div class="top"><a href="楼宇通行核验.csv">逐楼核验表 ↗</a><a href="Blender楼层索引.csv">Blender 帧号 ↗</a><a href="#notes">参考资料 ↓</a></div></div></header>
+<div class="wrap"><main><div class="bar"><div><h1>楼宇漫游实测</h1><p class="sub">从门前走到房间，选楼查看实机画面。</p></div>
+<div class="stats"><span><strong>78</strong> 处空间</span><span><strong>127</strong> 处出入口</span><span><strong>358</strong> 个楼层</span><span><strong>6,225</strong> 间模拟寝室</span></div></div>
+<div class="layout"><aside><div class="filter"><input type="search" id="search" placeholder="搜索楼名或公寓楼号" aria-label="搜索楼宇"><select id="filter" aria-label="楼宇分类"><option value="-1">全部楼宇与附属空间</option></select></div><div id="list"></div></aside>
+<article><div class="row"><div><h2 id="title"></h2><div id="facts"></div></div><a id="start" class="link" target="upcTour">进入 Three.js 漫游 ↗</a></div>
+<figure><button id="big" title="放大画面" style="padding:0;width:100%;display:block;cursor:zoom-in"><img id="image" class="photo" alt="校园漫游实测"></button><figcaption><span id="caption"></span><div class="control"><a id="original" target="_blank">查看原图</a><button id="prev" aria-label="上一张">←</button><span id="count"></span><button id="next" aria-label="下一张">→</button></div></figcaption></figure>
+<nav id="shots" aria-label="切换场景"></nav><p id="details" class="sub"></p>
+<div class="guide"><b>进入后怎么走</b>　<kbd>WASD</kbd> 移动　<kbd>Enter</kbd> 进楼或查看楼层图　<kbd>[</kbd> <kbd>]</kbd> 换房间　<kbd>PgUp</kbd> <kbd>PgDn</kbd> 换层　<kbd>Backspace</kbd> 引导步行出楼　<kbd>/</kbd> 楼宇目录<br>桌面程序用鼠标转向，网页里按住拖动。方向键 W、A、S、D 可随时中断引导。按 X 从月夜切换到飞船降临。点入口缩略图后可直接到门口。楼层与房号为漫游模拟，不能用来查找实际宿舍。</div></article></div></main>
+<footer id="notes"><b>模型与资料范围</b>
+<p>本页画面均截自同一份实时校园模型。78 处包括现有校区模型的楼栋、附房、门房、连廊、连接平台和研二便利店。门厅、房间、床位与楼号分配用于漫游，学校实际存在多种房型。本版按每间六套上床下桌统一布置。场馆、连廊及部分配套用房采用开放空间。三处架空入口用模拟升降厅接入。</p>
+<p>通行测试覆盖 127 个外部门口、10,164 个带房号的室内房间、272 段可步行的楼层连接和 4,679 个本科公寓阳台。Blender 的室内预览按帧显示楼层，门扇转场和碰撞见桌面程序与 Three.js。</p>
+<p>校方公开参考　<a href="https://upce.upc.edu.cn/2018/0404/c8300a143081/pagem.htm">校区平面图</a><a href="https://hqc.upc.edu.cn/2026/0917/c22147a500364/page.htm">公寓改造照片</a><a href="https://finance.upc.edu.cn/2023/0629/c20057a406976/page.psp">宿舍房型公示</a><a href="https://library.upc.edu.cn/kjfw1/cgjc/tdwxqzg.htm">图书馆总馆</a><a href="https://hqc.upc.edu.cn/2026/0121/c22148a483107/page.htm">餐厅楼层</a></p>
+<p>校园道路及建筑轮廓 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>　<a href="../异星风雪实测/异星与风雪.html">查看异星与风雪实测 ↗</a></p></footer></div>
+<dialog id="full"><img id="large" alt="放大实测画面"><button id="close">关闭　Esc</button></dialog>
+<script>
+const blocks=BLOCK_DATA,groups=GROUP_DATA;
+const $=id=>document.getElementById(id),src=k=>'画面/'+k+'.jpg';
+let current=blocks[0],index=0;
+for(let i=0;i<groups.length;i++)$('filter').append(new Option(groups[i],i));
+function choose(i){
+ const shots=current.shots;index=(i+shots.length)%shots.length;
+ const [id,key,text,action]=shots[index];
+ $('image').src=$('original').href=$('large').src=src(id);$('image').alt=current.name+' · '+key;
+ $('caption').textContent=text;$('count').textContent=(index+1)+' / '+shots.length;
+ $('start').href='../星际校园·Three.js自由飞行.html#'+action;
+ $('start').textContent=(action.startsWith('door')?'到这扇门前':action.startsWith('bed')?'直达六人间':'进入这栋楼')+'　↗';
+ [...$('shots').children].forEach((el,j)=>el.setAttribute('aria-current',String(j===index)));
+ const el=$('shots').children[index];
+ if(el)$('shots').scrollLeft=Math.max(0,el.offsetLeft-$('shots').offsetLeft-$('shots').offsetWidth*.35)
+}
+function visit(b){
+ current=b;$('title').textContent=b.name;$('facts').textContent=b.summary;$('details').textContent=b.desc;
+ $('shots').replaceChildren();
+ b.shots.forEach(([id,key],i)=>{const a=document.createElement('button'),img=document.createElement('img'),s=document.createElement('span');s.textContent=key;img.src=src(id);img.alt='';a.append(img,s);a.onclick=()=>choose(i);$('shots').append(a)});
+ for(const a of $('list').children)a.setAttribute('aria-current',String(a.dataset.i==b.i));choose(0)
+}
+function fill(){
+ const term=$('search').value.trim().replaceAll(' ',''),g=Number($('filter').value);$('list').replaceChildren();
+ const show=blocks.filter(b=>(g<0||b.cat===g)&&b.name.replaceAll(' ','').includes(term));
+ show.forEach(b=>{const el=document.createElement('button');el.dataset.i=b.i;const n=document.createElement('span');n.className='n';n.textContent=String(b.index).padStart(2,'0');
+ const detail=document.createElement('span');detail.textContent=b.name;const sub=document.createElement('small');sub.textContent=b.small;detail.append(sub);el.append(n,detail);el.onclick=()=>visit(b);$('list').append(el)});
+ if(show.length)visit(show.includes(current)?current:show[0]);
+ else{const p=document.createElement('p');p.textContent='未找到匹配项，右侧保留上次选择。';p.style.padding='16px';$('list').append(p)}
+}
+$('search').oninput=$('filter').onchange=fill;$('prev').onclick=()=>choose(index-1);$('next').onclick=()=>choose(index+1);
+$('big').onclick=()=>$('full').showModal();$('full').onclick=()=>$('full').close();
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft')choose(index-1);if(e.key==='ArrowRight')choose(index+1)});fill()
+</script></body></html>
