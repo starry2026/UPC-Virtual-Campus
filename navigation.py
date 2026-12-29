@@ -12,7 +12,8 @@ LANDMARKS=[
 class Pilot:
  def __init__(self):
   self.flying=False;self.labels=True;self.vertical=set()
-  self.ceiling=np.asarray(Image.open(Path(__file__).parent/'data'/'roofs.png'))
+  from district_runtime import roof_limits
+  self.ceiling=roof_limits(Path(__file__).parent/'data')
   self.velocity=np.zeros(3);self.speed=1
  def floor(self,x,y):
   ix=int(x+1250);iy=int(y+750)

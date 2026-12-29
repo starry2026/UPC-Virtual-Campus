@@ -20,8 +20,8 @@ class Inside(Passage):
    cells={}
    for l,d,r,t in p['blocks']:
     a=(l-RADIUS,d-RADIUS,r+RADIUS,t+RADIUS)
-    for x in range(floor(a[0]/2),floor(a[2]/2)+1):
-     for y in range(floor(a[1]/2),floor(a[3]/2)+1):
+    for x in range(floor((a[0]-.09)/2),floor((a[2]+.09)/2)+1):
+     for y in range(floor((a[1]-.09)/2),floor((a[3]+.09)/2)+1):
       cells.setdefault((x,y),[]).append(a)
    self._grid[idx]=cells
  def near(self,p,view=-1):
@@ -78,32 +78,93 @@ class Inside(Passage):
   if not rooms:return
   now=self.current()
   start=rooms.index(now) if now in rooms else (-1 if step>0 else 0)
-  n,x,y,s,what,ki=rooms[(start+step)%len(rooms)]
+  self.focus(rooms[(start+step)%len(rooms)])
+ def focus(self,row):
   self.setfloor(self.floor)
-  self.x=x;self.y=y+s*.442;self.yaw=0 if s>0 else pi;self.pitch=-.082
+  n,x,y,s,what,ki=row
+  if self.plan.get('open'):
+   self.x,self.y,self.yaw,self.pitch=self.plan['areas'][n-1][4:8]
+   self.z+=self.step_z()
+  else:
+   self.x=x;self.y=y+s*.46;self.yaw=0 if s>0 else pi;self.pitch=-.082
+ def sector(self):
+  for i,cell in self.plan.get('sectors',{}).items():
+   x,y,c,s,l,d,steps=cell;dx=self.x-x;dy=self.y-y
+   u=dx*c+dy*s;v=dy*c-dx*s
+   if abs(u)<=l and abs(v)<=d:return self.plan['rooms'][int(i)-1],u,steps
+  return None,0,()
+ def step_z(self):
+  x,y=self.x,self.y
+  if self.plan.get('featureStair'):
+   sx,bot,top,w=self.plan['featureStair']
+   if abs(x-sx)<w*.5 and top-.33<=y<=bot+.33:
+    return self.b['h']*(clamp((bot-y)/(bot-top))-self.floor)
+  if self.plan.get('sectors'):
+   _,u,spans=self.sector()
+   for l,r,h in spans:
+    if l<=u<=r:return h
+  if self.plan.get('rotSteps'):
+   X,Y,C,S,tiers=self.plan['rotSteps'];u=(x-X)*C+(y-Y)*S;v=(y-Y)*C-(x-X)*S
+   for l,d,r,t,h in tiers:
+    if l<=u<=r and d<=v<=t:return h
+  for l,d,r,t,h in self.plan.get('risers',()):
+   if l<=x<=r and d<=y<=t:return h
+  return 0.
+ def title(self,r):
+  return self.plan.get('titles',{}).get(str(r[0])) or self.data['labels'][r[4]]
+ def display(self,r):
+  if self.plan.get('open') and not self.plan.get('court'):return self.title(r)
+  return str((self.floor+1+self.b.get('offset',0))*100+r[0])+'   '+self.title(r)
  def current(self):
   if not self.active or self.flight!=None:return None
   p=self.plan
+  if p.get('sectors'):return self.sector()[0]
+  if p.get('open'):
+   best=None;size=1.e8
+   for row,(l,d,r,t,*_) in zip(p['rooms'],p['areas']):
+    if l<=self.x<=r and d<=self.y<=t and (r-l)*(t-d)<size:
+     best=row;size=(r-l)*(t-d)
+   return best
   if not p['rooms'] or abs(self.y)<p['hall']+.053:return None
   for r in p['rooms']:
    if self.y*r[3]>0 and abs(self.x-r[1])<p['W']*.5:return r
   return None
+ def at_balcony(self,row):
+  p=self.plan
+  if not p.get('balcony') or row[4]!='dorm':return False
+  if p.get('court'):
+   u,v,r,_=p['frames'][str(row[0])]
+   return (self.y-v)*cos(r)-(self.x-u)*sin(r)>p['roomDepth']
+  return abs(self.y)>p['hall']+p.get('roomDepth',7.32)
  def info(self):
   if not self.active:return '',''
   f=self.floor+1+self.b.get('offset',0)
-  label=self.b['name']+'    /    '+str(f)+' F'
+  label=self.b['name']+'    /    '+(self.b['floorNames'][self.floor] if 'floorNames' in self.b else str(f)+' F')
   p=self.plan;r=self.current()
-  if r:desc=str(100*f+r[0])+'   '+('阳台' if p.get('balcony') and abs(self.y)>p['hall']+7.32 else self.data['labels'][r[4]])
+  if self.on_atrium():desc='中庭大楼梯'
+  elif r:desc=(str(100*f+r[0])+'   阳台') if self.at_balcony(r) else self.display(r)
   elif self.riding:desc='升降厅  ↑' if self.riding>0 else '升降厅  ↓'
   elif self.flight!=None:desc='楼梯间'
+  elif p.get('story'):desc=p['story']
   elif p['hall']>0:desc='门厅' if abs(self.y)>p['hall'] else '走廊'
   else:desc=self.data['labels'].get(self.b['kind'],'服务厅')
   return label,desc
+ def on_atrium(self):
+  step=self.plan.get('featureStair')
+  if not step:return False
+  sx,bot,top,w=step
+  return abs(self.x-sx)<w*.5 and top-.33<=self.y<=bot+.33
  def blocked(self,x,y):
   if self.elevator_block(x,y):return True
   limit=self.aperture(x,y)
   if limit!=None:return limit
   p=self.plan
+  if p.get('featureStair'):
+   sx,bot,top,w=p['featureStair']
+   if abs(x-sx)<w*.5-.238 and top-.342<y<bot+.342:
+    if self.floor==1 and y>bot-.7:return True
+    if self.floor==0 and y<top+.7:return True
+    return False
   if abs(x)>p['L']*.5-.297 or abs(y)>p['D']*.5-.297:return True
   j=self.floor
   if self.flight!=None:
@@ -115,9 +176,15 @@ class Inside(Passage):
   return False
  def stair(self):
   p=self.plan
+  if self.on_atrium():
+   _,bot,top,_=p['featureStair']
+   j=int(self.y<.5*(bot+top))
+   if j!=self.floor:self.floor=j;self.plan=self.plans[self.b['levels'][j]]
+   self.z=self.floor*self.b['h']+self.step_z()
+   return
   if not p['stair']:return
   x,s,run,start,w,d=p['stair'];u=(self.x-x)*s;t=self.y*s-p['hall']
-  if self.flight==None and abs(u)<w*.5-.045 and t>.025:
+  if self.flight==None and abs(u)<w*.5-.045 and .025<t<d:
    j=self.floor-int(u>0)
    if 0<=j<self.b['floors']-1:self.flight=j
   if self.flight!=None:
@@ -140,9 +207,12 @@ class Inside(Passage):
    if self.riding:return None
    x0,y0=self.x,self.y
    nx=self.x+dx/steps;ny=self.y+dy/steps
-   if not self.blocked(nx,self.y):self.x=nx
-   if not self.blocked(self.x,ny):self.y=ny
+   if self.plan.get('open') and not self.blocked(nx,ny):self.x,self.y=nx,ny
+   else:
+    if not self.blocked(nx,self.y):self.x=nx
+    if not self.blocked(self.x,ny):self.y=ny
    self.stair()
+   if self.flight==None and (self.plan.get('risers') or self.plan.get('sectors')):self.z=self.floor*self.b['h']+self.step_z()
    ix=self.after_step(x0,y0)
    if ix!=None:return ix
   return None

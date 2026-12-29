@@ -1,0 +1,17 @@
+唐岛湾漫游 · 新增街区
+建筑地理数据为 GlobalBuildingAtlas LoD1 的 TUM Deep Learning 部分，只保留标记为 ours2 的记录。
+Xiao Xiang Zhu, Sining Chen, Fahong Zhang, Yilei Shi and Yuanyuan Wang (2025).
+GlobalBuildingAtlas, Earth System Science Data 17 (2025).
+https://doi.org/10.5194/essd-17-6647-2025
+数据集及授权说明
+https://doi.org/10.14459/2025mp1782307
+https://github.com/zhu-xlab/GlobalBuildingAtlas
+CC BY-NC 4.0 · 署名与非商业使用
+https://creativecommons.org/licenses/by-nc/4.0/
+TGE Labs / Source Cooperative 的 GeoParquet 镜像
+https://source.coop/tge-labs/globalbuildingatlas-lod1
+区块 e120_n40_e125_n35.parquet，源影像由 Planet Labs 提供。
+改动包括投影至校园局部米制坐标，裁切范围，简化轮廓，去重，避让已有模型、河岸和道路，限制高度范围。318 栋建筑的屋顶、立面、窗格与商铺、地铁口和公交站由程序按比例近似生成。店名为示意，街景不代表实时商户、出行指引或逐栋实测结果。作者及数据提供方未对改版作背书。
+街道路网沿用项目原始测绘数据。© OpenStreetMap contributors，ODbL 1.0
+https://www.openstreetmap.org/copyright
+游戏与校园原作见 https://github.com/starry2026/UPC-Virtual-Campus 。原有代码、美术、天空、材质、音效等各自保留原授权与署名。

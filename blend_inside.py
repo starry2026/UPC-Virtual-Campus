@@ -5,8 +5,10 @@ from mathutils import Vector
 import bpy,sys,os,math,json,gzip,csv
 import numpy as np
 from functools import lru_cache
+sys.path.insert(0,str(Path.cwd()))
 root=Path.cwd()/'data'/'inside'
 data=json.loads((root/'manifest.json').read_text('utf8'))
+total_floors=sum(len(b['levels'])for b in data['buildings'])
 raw=np.frombuffer(gzip.open(root/'geometry.gz').read(),'<f4').reshape(-1,12)
 rects=np.frombuffer(gzip.open(root/'faceUV.gz').read(),'<u2').reshape(-1,6,4)
 tw,th,_,digest=json.loads((root/'irradiance.json').read_text('utf8'))
@@ -187,9 +189,22 @@ def build(source,output,indexfile):
   attach(mounted,name,shared[ki],(x,y,z),float(t))
  print('fitted',len(mounted.objects),flush=True)
  windows(exterior,data,materials,mesh,rows,group,attach)
+ from district_blender import create,title as district_name
+ hood=create(exterior,materials,group,attach)
+ if 'streets' in data:
+  g=mesh('街区 · 交通与商业',rows(data['streets']),materials,True)
+  attach(hood,'北门沿街商铺、公交站与石油大学站 D 口',g)
+ street_cams=group('20  街区视角',exterior.collection)
+ for i,view in enumerate(data.get('districtViews',[])):
+  X,Y,Z,A,E=view['fly'];body=bpy.data.cameras.new(view['name'])
+  body.lens=18.2;body.clip_start=.063;body.clip_end=9200
+  unit=attach(street_cams,f'{i+1:02d} · '+view['name'],body,(X,Y,Z))
+  unit.rotation_euler=(pi*.5+math.radians(E),0,-math.radians(A));unit['导览']=view['caption']
+ note=bpy.data.texts.new('01 · 街区数据与许可.txt')
+ note.write((root.parent/'district'/'credits.txt').read_text('utf8'))
  stack=group(stack_name,exterior.collection)
  stack.hide_render=True;stack.hide_viewport=True
- layers=group('逐层预览 · 1 至 358 帧',inside.collection)
+ layers=group(f'逐层预览 · 1 至 {total_floors} 帧',inside.collection)
  @lru_cache(None)
  def kit(index):
   title=data['kits'][index]['name']
@@ -202,7 +217,10 @@ def build(source,output,indexfile):
    g=kit(ki);title=data['kits'][ki]['name']
    if g:
     o=attach(c,('房间 '+str(num).zfill(2)+'  'if num else '')+data['labels'].get(title,title),g,(x,y,z),r)
-    if title=='六人间':o['床位']=6;o['书桌']=6
+    metrics=data['kits'][ki].get('metrics',{})
+    if 'bunks' in metrics:
+     o['床位']=metrics['bunks'];o['书桌']=metrics['desks'];o['独卫']=bool(metrics.get('bath'))
+    if num and str(num)in p.get('titles',{}):o['房间用途']=p['titles'][str(num)]
   return c
  frame=0;ref=[];lookup={}
  def labelrows(p,f):
@@ -218,36 +236,52 @@ def build(source,output,indexfile):
   start=frame+1
   for j,pid in enumerate(b['levels']):
    p=data['plans'][pid];frame+=1;floor=j+1+b.get('offset',0)
-   name=str(frame).zfill(3)+'  '+b['name']+' · '+str(floor)+'F'
+   floorLabel=b['floorNames'][j] if 'floorNames' in b else str(floor)+'F'
+   name=str(frame).zfill(3)+'  '+b['name']+' · '+floorLabel
    deck=group('楼层 '+name);deck.children.link(floorplan(pid))
    signs=mesh('楼层与房号 '+name,labelrows(p,floor),materials)
    if signs:attach(deck,'楼层与房号 '+name,signs)
    x,y,z,t=b['base'];unit=instance(alllevels,'实位 '+name,deck,(x,y,z+j*b['h']),t)
-   chooser=instance(layers,'查看 '+name,deck);chooser['帧号']=frame;chooser['楼层']=floor;chooser['楼名']=b['name']
+   chooser=instance(layers,'查看 '+name,deck);chooser['帧号']=frame;chooser['楼层']=floorLabel;chooser['楼名']=b['name']
    for prop in ('hide_render','hide_viewport'):
     fcu=chooser.driver_add(prop);fcu.driver.type='SCRIPTED';fcu.driver.expression='frame != '+str(frame)
    # Choose a furnished room on each floor. Service areas and sports halls use the primary landing.
    first=next((r for r in p['rooms'] if r[4]==b['kind']),p['rooms'][0]if p['rooms'] else None)
-   if first:
+   dz=0.
+   chosen=next((r for r in data.get('highlights',[]) if r['b']==bi and r['f']==j and r['n']),None)
+   if chosen:first=p['rooms'][chosen['n']-1]
+   if first and p.get('open'):
+    cx,cy,yaw,pitch=p['areas'][first[0]-1][4:8];a=-yaw
+    for l0,d0,r0,t0,h0 in p.get('risers',[]):
+     if l0<=cx<=r0 and d0<=cy<=t0:dz=h0;break
+    if p.get('rotSteps'):
+     px,py,c0,s0,levels=p['rotSteps']
+     du=(cx-px)*c0+(cy-py)*s0;dv=(cy-py)*c0-(cx-px)*s0
+     dz=next((h for l,d,r,t,h in levels if l<=du<=r and d<=dv<=t),dz)
+    for ex,ey,c0,s0,L0,D0,steps in p.get('sectors',{}).values():
+     du=(cx-ex)*c0+(cy-ey)*s0;dv=(cy-ey)*c0-(cx-ex)*s0
+     if abs(du)<=L0 and abs(dv)<=D0:
+      dz=next((h for l,r,h in steps if l<=du<=r),0.);break
+   elif first:
     _,cx,cy,s,which,_=first;cy+=s*.534;a=0 if s>0 else pi;pitch=-.073
    else:
     x,y,yaw=data['doors'][b['doors'][0]]['inside'];cx,cy=x,y;a=-yaw;pitch=-.089
     if b['kind'] in ('pool','gym'):cx=-p['L']/2+1.79;cy=-p['D']/2+1.94;a=-1.122;pitch=-.036
-   cam.location=(cx,cy,1.602);cam.rotation_euler=(pi*.5+pitch,0,a)
+   cam.location=(cx,cy,1.637+dz);cam.rotation_euler=(pi*.5+pitch,0,a)
    cam.keyframe_insert(data_path='location',frame=frame)
    cam.keyframe_insert(data_path='rotation_euler',frame=frame)
-   ref.append([frame,b['name'],floor,len(p['rooms']),sum(q[4]=='dorm'for q in p['rooms'])])
+   ref.append([frame,b['name'],floorLabel,len(p['rooms']),sum(q[4]=='dorm'for q in p['rooms']),sum(data['kits'][q[-1]]['metrics'].get('bunks',0)for q in p['rooms'] if q[4]=='dorm'),p.get('titles',{}).get(str(first[0]),'')if first else ''])
   lookup[bi]=(start,frame)
   inside.timeline_markers.new(b['name'],frame=start)
   if idx%16==0:print('built',order,frame,flush=True)
- assert frame==358
+ assert frame==total_floors
  with indexfile.open('w',newline='',encoding='utf-8-sig') as f:
-  out=csv.writer(f);out.writerow(['Blender 帧号','楼宇','对应层号','房间数','六人间数']);out.writerows(ref)
+  out=csv.writer(f);out.writerow(['Blender 帧号','楼宇','对应层号','房间或分区数','寝室数','模型床位数','默认视角']);out.writerows(ref)
  inside.frame_start=1;inside.frame_end=frame;inside.frame_set(1)
  inside['说明']='切换到楼内场景，逐帧选择楼层。每栋楼首层有时间轴标记。'
- exterior['室内模型']='右上角切换到 02 楼内漫游，时间轴 1 至 358 帧。14 号集合按实际模型中心分层排列，默认禁用。'
+ exterior['室内模型']=f'右上角切换到 02 楼内漫游，时间轴 1 至 {total_floors} 帧。14 号集合按模型中心分层排列，默认禁用。19 号集合为新增街区。'
  note=bpy.data.texts.new('00 · 楼内漫游说明.txt')
- note.write('楼内漫游    /    唐岛湾校区\n\n右上角场景切到“02  楼内漫游”，第 1 帧是 1 号公寓的模拟六人间。按小键盘 0 切相机。各楼逐层排列，帧号见下。\n选择楼层实例，在对象菜单中可将实例转为真实物体。编辑以前请先另存副本。\n室外视图保留原始 27 帧天气和相机。14 号集合默认关闭，包含在楼栋中心叠放的楼层，外壳尚未剖切。\n门窗转场和碰撞在桌面程序与离线 Three.js 中实现。建筑内部为模拟分间，房号不对应实际住宿信息。\n\n')
+ note.write('楼内漫游    /    唐岛湾校区\n\n右上角场景切到“02  楼内漫游”，第 1 帧是 1 号公寓的双人间示意。按小键盘 0 切相机。各楼逐层排列，帧号见下。\n选择楼层实例，在对象菜单中可将实例转为真实物体。编辑以前请先另存副本。\n室外视图保留原始 27 帧天气和相机。14 号集合默认关闭，包含在楼栋中心叠放的楼层，外壳尚未剖切。\n门窗转场和碰撞在桌面程序与离线 Three.js 中实现。公共空间与公寓为推定布局，房号不对应实际住宿信息。19 号集合是街区，20 号集合是街景相机。\n\n')
  for i in data['order']:
   start,end=lookup[i];note.write(f'{start:03d} – {end:03d}    '+data['buildings'][i]['name']+'\n')
  from blend_night import install
@@ -259,8 +293,9 @@ def build(source,output,indexfile):
  bpy.ops.wm.open_mainfile(filepath=str(output),load_ui=False,use_scripts=False)
  main=next(sc for sc in bpy.data.scenes if sc.name!=indoor_name)
  sc=bpy.data.scenes[indoor_name]
- assert len([o for o in main.objects if o.type=='CAMERA'])==189
- assert main.frame_end==33 and sc.frame_end==358
+ assert len([o for o in main.objects if o.type=='CAMERA'])==189+len(data.get('districtViews',[]))
+ assert main.frame_end==33 and sc.frame_end==total_floors
+ assert sum(len(c.objects)for c in bpy.data.collections[district_name].children)==318
  for name,val in old.items():
   o=main.objects.get(name)
   assert o and val==(tuple(o.location),len(o.data.vertices)if o.type=='MESH'else o.type),name
@@ -268,7 +303,7 @@ def build(source,output,indexfile):
  assert len(bpy.data.collections[stack_name].children)==78
  assert all(i.packed_file for i in bpy.data.images if i.source=='FILE')
  bpy.context.window.scene=sc
- for n in (1,3,34,126,191,216,300,357,358):
+ for n in (1,3,34,126,191,216,300,total_floors-1,total_floors):
   sc.frame_set(n);bpy.context.view_layer.update()
   visible=[int(i['帧号'])for i in sc.objects if i.type=='EMPTY'and not i.hide_render]
   assert visible==[n],(n,visible[:5])

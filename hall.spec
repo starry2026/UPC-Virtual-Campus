@@ -1,40 +1,27 @@
 # -*- mode: python ; coding: utf-8 -*-
-
-
+# One directory keeps large static maps addressable without extracting them
+# to the user's system drive on every launch.
+from pathlib import Path
+project = Path(SPECPATH)
 a = Analysis(
-    ['game.py'],
-    pathex=['C:/Users/Administrator/Documents/Codex/2026-12-12/15s-blender/work/explore/deps'],
+    [str(project / 'game.py')],
+    pathex=[str(project)],
     binaries=[],
-    datas=[('data', 'data')],
+    datas=[(str(project / 'data'), 'data')],
     hiddenimports=['glcontext.wgl', 'moderngl.mgl'],
-    hookspath=[],
-    hooksconfig={},
-    runtime_hooks=[],
-    excludes=[],
-    noarchive=False,
-    optimize=0,
+    hookspath=[], hooksconfig={}, runtime_hooks=[],
+    excludes=['PyInstaller', 'mapbox_earcut', 'playwright', 'numpy.testing',
+              'shapely', 'matplotlib', 'scipy', 'tkinter', 'IPython', 'pytest',
+              'pandas', 'torch', 'bpy'],
+    noarchive=False, optimize=0,
 )
 pyz = PYZ(a.pure)
-
 exe = EXE(
-    pyz,
-    a.scripts,
-    a.binaries,
-    a.datas,
-    [],
-    name='唐岛湾漫游·总馆南教精修版',
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=False,
-    upx=False,
-    upx_exclude=[],
-    runtime_tmpdir='D:/唐岛湾漫游',
-    console=False,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
-    icon=['data/tide.ico'],
+    pyz, a.scripts, [],
+    exclude_binaries=True, name='唐岛湾漫游', debug=False,
+    bootloader_ignore_signals=False, strip=False, upx=False,
+    console=False, disable_windowed_traceback=False,
+    icon=[str(project / 'data' / 'tide.ico')],
 )
+coll = COLLECT(exe, a.binaries, a.datas, strip=False, upx=False, name='桌面版')
 

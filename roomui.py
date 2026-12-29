@@ -4,18 +4,38 @@ WHITE='#f7fbfa';GOLD='#ffdc96';MINT='#aaefda';LIGHT='#c3dcdc';INK='#103944'
 def box(d):
  d.rectangle((0,0,1280,720),(3,16,26,167))
  d.rounded_rectangle((39,28,1241,692),22,(8,36,49,248),outline=(86,132,143,150))
+TOPICS=[('all','全部'),('class','教室'),('dining','食堂'),('library','图书馆'),('dorm','公寓'),('lab','实验楼'),('gym','场馆'),('street','校外')]
+def highlights(a):
+ return a.data.get('highlights',[])+a.data.get('districtViews',[])
+def topic(a,b):
+ if 'fly' in b:return 'street'
+ kind=a.bld[b['b']]['kind']
+ return 'gym' if kind=='pool' else kind
 def items(h):
  a=h.room
+ if h.group==6:
+  selected=getattr(h,'tour_filter','all')
+  return [b for b in highlights(a) if selected=='all' or topic(a,b)==selected]
  return [a.bld[i]for i in a.data['order']if a.bld[i]['group']==h.group]
 def directory(h,d,txt,button,active):
  box(d);a=h.room
  txt(80,76,'楼宇漫游',30,WHITE,1)
- txt(262,76,'唐岛湾校区     /     '+str(len(a.bld))+' 处楼宇与附属空间',17,LIGHT)
+ txt(262,76,'精选空间     /     选择下方分类，直接到达室内或街区' if h.group==6 else '唐岛湾校区     /     '+str(len(a.bld))+' 处楼宇与附属空间',17,LIGHT)
  button(1040,54,155,44,'backrooms','返回   Esc')
- for j,name in enumerate(a.data['groups']):button(80+189*j,124,176,43,('group',j),name,j==h.group)
+ for x,j in enumerate([6,0,1,2,3,4,5]):
+  name='精选空间' if j==6 else a.data['groups'][j]
+  button(80+161*x,124,151,43,('group',j),name,j==h.group)
  options=items(h);pages=ceil(len(options)/12);page=h.roompage%pages
  for j,b in enumerate(options[page*12:page*12+12]):
   row=j%6;col=j//6;x=80+568*col;y=186+66*row
+  if h.group==6:
+   key=('spot',highlights(a).index(b));r=(x,y,x+552,y+57)
+   d.rounded_rectangle(r,9,'#2b6670' if active==key else '#164050',outline=MINT if active==key else '#386270')
+   txt(x+16,y+17,b['name'],17,WHITE,1)
+   txt(x+16,y+40,'校外   ·   '+b['caption'] if 'fly' in b else a.bld[b['b']]['name']+'   '+(a.bld[b['b']]['floorNames'][b['f']] if 'floorNames' in a.bld[b['b']] else str(1+b['f'])+'F')+'   ·   '+b['caption'],13,LIGHT)
+   txt(x+515,y+27,'→',24,MINT,0,'mm')
+   h.buttons.append((r,key))
+   continue
   i=b['id'];r=(x,y,x+552,y+57)
   key=('visit',i);at=('outside',i)
   focus=active in (key,at,('sleep',i));selected=a.active and i==a.b['id']
@@ -23,7 +43,7 @@ def directory(h,d,txt,button,active):
   d.rounded_rectangle(r,9,color,outline=MINT if selected else '#36606b')
   txt(x+17,y+17,b['name'],17 if len(b['name'])<14 else 15,WHITE,1)
   total=sum(len(a.plans[t]['rooms'])for t in b['levels'])
-  s='  ·  '+str(total)+' 个房间' if total else ''
+  s='  ·  '+str(total)+' 个可选位置' if total else ''
   if b['kind']=='dorm':s='  ·  '+str(sum(sum(r[4]=='dorm'for r in a.plans[t]['rooms'])for t in b['levels']))+' 间寝室'
   txt(x+17,y+41,str(b['floors'])+' 层  ·  '+str(len(b['doors']))+' 处入口'+s,13,LIGHT)
   if b['kind']=='dorm':
@@ -31,7 +51,10 @@ def directory(h,d,txt,button,active):
   button(x+384,y+9,71,39,at,'门口')
   button(x+462,y+9,80,39,key,'进入',True)
   h.buttons.append((r,key))
- txt(80,636,'房型与楼层为漫游模拟布局。沿门直行即可进出，靠近楼门按 Enter 自动步入，室内按 Enter 查看楼层图。',15,LIGHT)
+ if h.group==6:
+  for j,(key,title) in enumerate(TOPICS):
+   button(80+106*j,616,98,40,('filter',key),title,key==getattr(h,'tour_filter','all'))
+ else:txt(80,636,'房型与楼层为漫游模拟布局。沿门直行即可进出，靠近楼门按 Enter 自动步入，室内按 Enter 查看楼层图。',15,LIGHT)
  if pages>1:
   button(951,616,58,40,'roomprev','←');txt(1074,636,str(page+1)+'  /  '+str(pages),16,WHITE,1,'mm')
   button(1138,616,58,40,'roomnext','→')
@@ -40,17 +63,20 @@ def floorplan(h,d,txt,button,active):
  box(d)
  b=a.b;floor=a.floor+1+b.get('offset',0)
  txt(80,79,b['name'],27,WHITE,1)
- txt(80,123,'第 '+str(floor)+' 层    /    示意平面图',19,MINT,1)
- txt(80,161,'选择房间即可抵达门内。带箭头的圆点是当前位置。',15,LIGHT)
+ txt(80,123,(b['floorNames'][a.floor] if 'floorNames' in b else '第 '+str(floor)+' 层')+'    /    示意平面图',19,MINT,1)
+ txt(80,161,'可点击分区直达。绿色的「出」标记通向室外，棕色标记通向楼梯。' if p.get('open') else '选择房间即可抵达门内。带箭头的圆点是当前位置。',15,LIGHT)
  button(816,56,159,43,'rooms','楼宇目录   /')
  button(992,56,197,43,'backrooms','继续漫游    Esc',True)
  if b['floors']>1:
   button(912,123,129,40,'downfloor','下一层  ↓')
   button(1058,123,131,40,'upfloor','上一层  ↑')
  l=90;r=1190;w=r-l;t=212;y=369;v=526
- d.rounded_rectangle((l-5,t-5,r+5,v+5),12,'#0e2d39',outline='#68888f')
+ if not p.get('open'):d.rounded_rectangle((l-5,t-5,r+5,v+5),12,'#0e2d39',outline='#68888f')
  sx=w/p['L'];sy=(v-t)/p['D']
- if p['hall']:
+ if p.get('open'):
+  from floor_map import draw_map
+  X,Y=draw_map(h,d,txt,button,active)
+ elif p['hall']:
   d.rectangle((l,y-40,r,y+40),'#305362')
   txt(640,y,'走    廊',16,'#a8c7cd',1,'mm')
   n=round(p['L']/p['W']);dx=(w-2)/n
@@ -76,7 +102,8 @@ def floorplan(h,d,txt,button,active):
     if len(name)>=4 and dx<41:pad=11
     if not room and dx<46:pad=12
     txt(x+dx*.5,(t0+t1)*.5-(13 if dx>64 and room else 0),name,pad,WHITE,1,'mm')
-    if dx>64 and room:txt(x+dx*.5,(t0+t1)*.5+16,a.data['labels'][room[4]],12,LIGHT,0,'mm')
+    if room and (dx>64 or room[4]=='dorm'):
+     txt(x+dx*.5,(t0+t1)*.5+(16 if dx>64 else 26),a.title(room).split(' · ')[0],12 if dx>42 else 10,LIGHT,0,'mm')
     yy=t1 if s>0 else t0
     d.line((x+dx*.37,yy,x+dx*.63,yy),MINT,3)
   for e,x0,y0,nx,ny in p['exits']:
@@ -98,10 +125,10 @@ def floorplan(h,d,txt,button,active):
  d.polygon([(X+sin(ang+u)*s,Y-cos(ang+u)*s)for u,s in ((-.48,10),(0,19),(.48,10))],GOLD)
  t='当前    '+a.info()[1]
  if isinstance(active,tuple)and active[0]=='room':
-  kind=next((v[4] for v in p['rooms'] if v[0]==active[1]),None)
-  if kind:t='前往    '+str(floor*100+active[1])+'    '+a.data['labels'][kind]
- txt(83,572,t,18,GOLD,1)
- if p['rooms']:txt(82,642,'[  ]   切换房间      PgUp / PgDn   切换楼层      也可以沿走廊步行上下楼',16,LIGHT)
+  dest=next((v for v in p['rooms'] if v[0]==active[1]),None)
+  if dest:t='前往    '+a.display(dest)
+ if not p.get('open'):txt(83,572,t,18,GOLD,1)
+ if p['rooms']:txt(82,642,'[  ]   切换位置      PgUp / PgDn   切换楼层      也可以沿楼梯步行上下楼',16,LIGHT)
  else:txt(82,642,'WASD  移动    鼠标  环顾    H  隐藏界面',16,LIGHT)
  button(992,618,199,43,'leave','步行出楼    ←')
 def interior_hud(h,d,txt,status):
@@ -117,7 +144,7 @@ def interior_hud(h,d,txt,status):
  txt(1129,48,'Enter   楼层图     /   楼宇目录',15,MINT,1,'mm')
  d.ellipse((638,358,642,362),WHITE,INK)
  if a.plan['rooms']:
-  hint='WASD  移动       [  ]  换房间       PgUp / PgDn  换层       Backspace  步行出楼       H  隐藏'
+  hint='WASD  移动       [  ]  换位置       '+('PgUp / PgDn  换层       ' if a.b['floors']>1 else '')+'Backspace  步行出楼       H  隐藏'
  else:
   hint='WASD  移动       鼠标  转向       Backspace  步行出楼       H  隐藏'
   if a.b['floors']>1:hint='WASD  移动       PgUp / PgDn  换层       Backspace  步行出楼       H  隐藏'

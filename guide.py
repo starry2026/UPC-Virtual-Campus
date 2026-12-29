@@ -45,6 +45,9 @@ def detour(a,start,end):
 def route(a,e):
  p=a.plan;hall=p['hall'];floor=a.floor;x0=a.x;y0=a.y
  path=[];X,Y,n,m=e['jamb']
+ if p.get('open'):
+  from wayfinding import open_route
+  return open_route(a,e)
  if not hall:
   # The cabin may already be on its way up or down.
   if e['id']in LIFTS and local(e,a.x,a.y)[1]<1.79:
@@ -87,9 +90,27 @@ def face(o,dx,dy,dt):
  o.pitch+=max(-dt*1.07,min(dt*1.07,(-.073-o.pitch)*dt*5.4))
  return 1.-smooth((abs(diff)-.27)/1.42)
 
+def closest_open_exit(a):
+ # A gallery link may land on a different floor than the primary doorway.
+ # Compare actual unobstructed walking lengths for doors on the closest level.
+ group=[a.doors[i] for i in a.b['doors']]
+ best=None
+ for k in sorted(set(abs(e['floor']-a.floor)for e in group)):
+  for e in group:
+   if abs(e['floor']-a.floor)!=k:continue
+   path=route(a,e)
+   if not path:continue
+   points=[(a.x,a.y),*path]
+   cost=sum(hypot(u-x,v-y)for (x,y),(u,v) in zip(points,points[1:]))
+   if best is None or cost<best[0]:best=(cost,e,path)
+  if best is not None:return best[1:]
+ return a.entry,route(a,a.entry)
 def begin(a,p,e,leaving):
  if leaving:
-  targets=route(a,e)
+  if e is None and a.plan.get('open'):e,targets=closest_open_exit(a)
+  else:
+   e=e or a.entry
+   targets=route(a,e)
  else:
   s,t=uv(e,p.x,p.y);targets=[]
   if abs(s)>.58 and t> -2.32:targets.append(point(e,0.,-1.65))

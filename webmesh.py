@@ -4,7 +4,8 @@ import numpy as np,sys,json,gzip
 from concurrent.futures import ThreadPoolExecutor
 from orbits import pane_data
 out=Path(sys.argv[1]);out.mkdir(exist_ok=True)
-a=np.load('data/world.npz')
+from district_runtime import load_world
+a=load_world('data/world.npz')
 v=a['vertices'];f=a['indices']
 def emit(pair):
  name,arr=pair

@@ -11,7 +11,15 @@ def main(dest):
   d=v1*abs(np.cos(t))+v2*abs(np.sin(t))
   X=v0*abs(np.cos(s))+d*abs(np.sin(s));Y=v0*abs(np.sin(s))+d*abs(np.cos(s));Z=v1*abs(np.sin(t))+v2*abs(np.cos(t))
   mask=(q[:,0]+X>x1)&(q[:,0]-X<x2)&(q[:,1]+Y>y1)&(q[:,1]-Y<y2)&(q[:,2]+Z>z1)&(q[:,2]-Z<z2)
-  return q[mask]
+  if not np.any(mask):return q[mask]
+  # Narrow phase in the local frame of rotated desks, walls and stringers.
+  z=q[mask];c,s=np.cos(z[:,6]),np.sin(z[:,6]);ct,st=np.cos(z[:,7]),np.sin(z[:,7])
+  dx,dy,dz=(x1+x2)*.5-z[:,0],(y1+y2)*.5-z[:,1],(z1+z2)*.5-z[:,2]
+  w,d,h=(x2-x1)/2,(y2-y1)/2,(z2-z1)/2
+  local=(abs(dx*c+dy*s)<z[:,3]/2+abs(c)*w+abs(s)*d)
+  local&=abs((-dx*s+dy*c)*ct+st*dz)<z[:,4]/2+abs(s*ct)*w+abs(c*ct)*d+abs(st)*h
+  local&=abs((dx*s-dy*c)*st+ct*dz)<z[:,5]/2+abs(s*st)*w+abs(c*st)*d+abs(ct)*h
+  return z[local]
  def geom(k):
   t=a.data['kits'][k]
   return raw[t['at']:t['at']+t['n']]
@@ -33,17 +41,32 @@ def main(dest):
    cx=x-.844*u
    t=intersects(q,cx-.999,cx+.999,y-.351,y+.351)
   test(t,'portal',d)
-  if p['hall'] and v:
+  if p['hall'] and v and not p.get('open'):
    test(intersects(q,x-.32,x+.32,min(y,0),max(y,0)),'entry corridor',d)
  for j,p in enumerate(a.plans):
   if p['rooms']:
    q=np.concatenate([transform(*it) for it in p['pieces']])
+   if p.get('open'):
+    b=next(b for b in a.bld if j in b['levels'])
+    a.enter(b['doors'][0]);a.setfloor(b['levels'].index(j))
+    for row in p['rooms']:
+     a.focus(row);x,y=a.x,a.y;h=a.step_z()
+     if p.get('court') and row[4]=='dorm' and row[5] not in runners:
+      runners[row[5]]=True
+      test(intersects(geom(row[5]),-.34,.34,-.151,p['roomDepth']+.68 if p['balcony'] else p['roomDepth']-.873),'room dorm',row[5])
+     test(intersects(q,x-.159,x+.159,y-.159,y+.159,h+.191,h+1.952),'area',[b['id'],a.floor+1,row[0]])
+    if p.get('featureStair'):
+     sx,bot,top,_=p['featureStair']
+     for i in range(41):
+      yy=bot+(top-bot)*i/40;h=b['h']*(i/40-a.floor)
+      test(intersects(q,sx-.204,sx+.204,yy-.069,yy+.069,h+.221,h+1.978),'atrium',[a.floor+1,i])
+    continue
    test(intersects(q,-p['L']/2+.55,p['L']/2-.55,-.45,.45),'hall',j)
   for n,x,y,s,k,ki in p['rooms']:
    if ki in runners:continue
    runners[ki]=True
    q=geom(ki)
-   test(intersects(q,-.34,.34,-.151,1.244 if k!='dorm'else 8.036 if p['balcony']else 6.485),'room '+k,ki)
+   test(intersects(q,-.34,.34,-.151,1.244 if k!='dorm'else p['roomDepth']+.68 if p['balcony']else 6.485),'room '+k,ki)
  print('geometry',dict(checked),'issues',len(issues),Counter(r[0]for r in issues))
  for it in issues[:10]:print(it[0:3],it[3][0][:6])
  dest.mkdir(parents=True,exist_ok=True)

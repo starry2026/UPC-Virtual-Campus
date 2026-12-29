@@ -32,7 +32,7 @@ class Interface:
   active=self.action(mouse) if mode!='play' else None
   key=(mode,p.location(),len(p.visits),mute,round(sens*10000),active,hint,int((p.yaw+pi/8)*4/pi)%8,round(p.x),round(p.y)) if mode=='map' else (mode,p.location(),len(p.visits),mute,round(sens*10000),active,hint,int((p.yaw+pi/8)*4/pi)%8)
   a=self.room
-  key=(self.page,status,p.flying,p.labels,self.group,self.roompage,a.active,a.info(),a.nearest['id']if a.nearest else -1)+key
+  key=(self.page,status,p.flying,p.labels,self.group,getattr(self,'tour_filter','all'),self.roompage,a.active,a.info(),a.nearest['id']if a.nearest else -1)+key
   if p.flying and mode=='play':key=(round(p.eye,1),round(p.x,2),round(p.y,2),round(p.pitch,4),round(p.yaw,4),p.speed)+key
   if self.last==key:return
   self.last=key;self.buttons=[]
@@ -55,13 +55,13 @@ class Interface:
    logo(74,68);txt(121,67,'中国石油大学（华东）',20,white,1)
    txt(73,177,'T A N G D A O   B A Y     /     Q I N G D A O',14,mint,1)
    txt(60,248,'唐岛湾漫游' if mode=='start' else '漫游暂停',78,white,2)
-   txt(76,305,'星际校园    /    十一种天空    ·    雨雪漫游' if mode=='start' else '当前地点   /   '+(a.info()[0] if a.active else p.location()),18,white)
+   txt(76,305,'空间重构版    /    东西环廊    ·    三层中庭    ·    校园生活' if mode=='start' else '当前地点   /   '+(a.info()[0] if a.active else p.location()),18,white)
    button(76,330,205,44,'rooms','楼宇目录    /',True)
    if a.active:
     button(294,330,145,44,'floorplan','本层平面图')
     button(452,330,129,44,'leave','步行出楼')
    else:
-    button(294,330,287,44,('sleep',27),'直达 1 号公寓六人间')
+    button(294,330,287,44,'highlights','精选空间    Y')
    button(76,385,205,55,'go','进入校园    →' if mode=='start' else '继续漫游    →',True)
    button(294,385,145,55,'flight','返回地面  F' if p.flying else '空中漫游  F')
    button(452,385,129,55,'map','校园地图')
@@ -78,7 +78,7 @@ class Interface:
    button(330,573,251,40,'sky','X   '+NAMES[self.env]+'   ›')
    button(76,629,130,43,'mute','声音已关' if mute else '声音已开')
    button(219,629,130,43,'quit','退出游戏')
-   if self.quality:button(362,629,219,43,'quality','Y   画质  ·  '+('精细反射' if self.quality==2 else '流畅'))
+   if self.quality:button(362,629,219,43,'quality','Shift+Y   '+('精细反射' if self.quality==2 else '流畅'))
    else:txt(367,650,'画质  ·  兼容模式',18,mint)
   elif mode=='map':
    d.rectangle((0,0,1280,720),(3,22,32,153))
@@ -139,7 +139,7 @@ class Interface:
     txt(640,663,'沿斑马线走过护栏缺口，就能到海边。',17,white,0,'mm')
    elif hint:
     d.rounded_rectangle((267,639,1013,690),12,(4,32,44,209))
-    txt(640,663,'WASD 移动   鼠标 转向   / 楼宇目录   Enter 进楼   F 飞行   X 天空   9 天气   Esc 暂停',17,white,0,'mm')
+    txt(640,663,'WASD 移动   鼠标转向   Y 精选   / 楼宇目录   Enter 进楼   F 飞行   X 天空   9 天气   Esc 暂停',17,white,0,'mm')
   if self.size!=im.size:im=im.resize(self.size,Image.Resampling.BILINEAR)
   return im.tobytes()
 

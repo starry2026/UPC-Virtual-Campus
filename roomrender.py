@@ -27,6 +27,7 @@ def level_geometry(scene,raw):
   if not active and not q['stair']:continue
   for n,(ki,u,v,w,t,door) in enumerate(q['pieces']):
    if not active and n!=q['stairIndex']:
+    if scene.plan.get('paired')==j:continue
     if scene.flight==None or j not in (scene.flight,scene.flight+1):continue
     if door>0 and abs(u-q['stair'][0])>q['W']*1.49:continue
    geom=unit(raw,scene.data['kits'],ki)
@@ -85,6 +86,7 @@ void main(){if(matId==7||matId==12||matId==13||matId==14||word==int(openingA.w+.
   if self.depthProgram:p['roomDepth']=19
   self.raw=raw=layout(a)
   self.outer=np.concatenate([transform(unit(raw,a.data['kits'],e['kit']),*e['world'])for e in a.doors])
+  if 'streets' in a.data:self.outer=np.concatenate((self.outer,unit(raw,a.data['kits'],a.data['streets'])))
   self.install=np.frombuffer(gzip.open(ROOT/'facades.gz').read(),'<f4').reshape(-1,5)
   self.windows=np.frombuffer(gzip.open(ROOT/'windowtrim.gz').read(),'<f4').reshape(-1,5)
   self.tile=None;self.trim=self.outer;self.drawkey=None
@@ -106,9 +108,11 @@ void main(){if(matId==7||matId==12||matId==13||matId==14||word==int(openingA.w+.
   self.signs.repeat_x=self.signs.repeat_y=False
   light=Image.open(ROOT/'irradiance.png').convert('RGB')
   self.irr=ctx.texture(light.size,3,light.tobytes(),alignment=1)
+  light.close()
   self.irr.repeat_x=self.irr.repeat_y=False;self.irr.filter=(gl.LINEAR,gl.LINEAR)
   bounce=Image.open(ROOT/'bounce.png').convert('RGB')
   self.bounce=ctx.texture(bounce.size,3,bounce.tobytes(),alignment=1)
+  bounce.close()
   self.bounce.repeat_x=self.bounce.repeat_y=False;self.bounce.filter=(gl.LINEAR,gl.LINEAR)
   buf=gzip.open(ROOT/'fixtures.gz','rb').read()
   self.fixtures=ctx.texture((1024,len(buf)//16384),4,buf,dtype='f4')

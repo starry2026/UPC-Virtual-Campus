@@ -6,7 +6,8 @@ from PIL import Image
 from livegraphics import readset,shader
 from orbits import NAMES,PROFILES,VALUES,DEFAULT,WEATHER
 from concurrent.futures import ThreadPoolExecutor
-base=Path(sys.argv[1]);out=base/'tested'/'星际校园·Three.js自由飞行.html'
+base=Path(sys.argv[1]);out=base/'tested'/'唐岛湾漫游·空间重构版.html'
+out.parent.mkdir(parents=True,exist_ok=True)
 data=Path('data')
 cache=base/'mesh'
 lib=Path('webassets')
@@ -47,9 +48,10 @@ stages['tree']=stages['tree'].replace('in vec4 paneCoord;','const vec4 paneCoord
 pics={'storm':'orbit/storm.jpg','hero':'hero.jpg','stoneTex':'109.jpg','lib':'21.jpg','gateTex':'gate.jpg','arts':'west3.jpg','lab':'lab.png','leaf':'tree.png','signboard':'signs.png'}
 credits=(data/'orbit/credits.txt').read_text('utf-8-sig')+'\n'+(data/'pbr/sources.txt').read_text('utf-8-sig')+'\n'+(data/'pbr/three-license.txt').read_text('utf-8-sig')
 pics.pop('stoneTex')
+if (data/'district'/'credits.txt').is_file():credits+='\n'+(data/'district'/'credits.txt').read_text('utf8')
 credits+='\n'+(data/'steps/sources.txt').read_text('utf8')
 metadata={'steps':json.loads((data/'steps/index.json').read_text('utf8')),'start':DEFAULT,'weather':WEATHER,'batches':json.loads((cache/'batches.json').read_text()),'lights':VALUES,'worlds':PROFILES,'src':stages,'sh':np.load(data/'orbit/probe.npy').reshape(len(NAMES),-1).tolist(),'avg':[j for m in mats for j in m['mean']],'pictures':pics,'credits':credits}
-html=Path('orbitpage.html').read_text('utf-8-sig').replace('// DRIVER',Path('orbitdriver.js').read_text('utf-8-sig').replace('// INSIDE',Path('threeinside.js').read_text('utf-8-sig').replace('// PATHS',Path('threepath.js').read_text('utf-8-sig')))).replace('POSTER','data:image/jpeg;base64,'+B64((lib/'poster.jpg').read_bytes()))
+html=Path('orbitpage.html').read_text('utf-8-sig').replace('// DRIVER',Path('orbitdriver.js').read_text('utf-8-sig').replace('// INSIDE',Path('threeinside.js').read_text('utf-8-sig').replace('// PATHS',Path('threepath.js').read_text('utf-8-sig')+'\n'+Path('threeopen.js').read_text('utf-8-sig')))).replace('POSTER','data:image/jpeg;base64,'+B64((lib/'poster.jpg').read_bytes()))
 left,right=html.split('<!--CACHE-->')
 with open(out,'w',encoding='utf8',newline='\n')as f:
  f.write(left)
@@ -61,7 +63,8 @@ with open(out,'w',encoding='utf8',newline='\n')as f:
  add('craft',data/'orbit/craft.gz');add('glow',data/'orbit/glow.gz')
  add('windowTrim',data/'inside/windowtrim.gz')
  add('stepBank',data/'steps/bank.gz');add('walkPath',data/'steps/paths.gz')
- add('shadeUV',data/'pbr/shadeuv.gz')
+ from district_runtime import shadow_coordinates
+ add('shadeUV',B64(gzip.compress(shadow_coordinates(data),compresslevel=3)))
  add('exposure',data/'pbr/exposure.gz')
  add('finishes',data/'inside/finish.gz')
  add('fixtures',data/'inside/fixtures.gz')

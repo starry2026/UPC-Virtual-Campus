@@ -12,6 +12,10 @@ void main(){
  if(dot(plane,vec4(P,1.))<.24||M==26)discard;
  vec3 n=normalize(N);
  vec3 c=C;
+ if(M>=40&&M<=46){
+  vec2 q=abs(fract(C.xy*vec2(128.,64.))-.5);
+  c=mix(vec3(.761,.714,.646),vec3(.274,.411,.478),step(max(q.x,q.y),M==41?.435:.312));
+ }
  if(M==24){
   vec4 f=texture(leaf,C.xy);if(f.a<.36)discard;
   c=f.rgb*tintC*C.z/max(.31,f.a);

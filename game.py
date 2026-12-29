@@ -13,7 +13,7 @@ import roomactions
 import json
 FINISHVIEWS=json.loads((DATA/'finishviews.json').read_text('utf8'))
 ROADVIEWS=json.loads((DATA/'avenueviews.json').read_text('utf8'))
-CAPTION='唐岛湾漫游  /  总馆南教精修版  ·  月夜 · 降临 · 连续步行  ·  中国石油大学（华东）'
+CAPTION='唐岛湾漫游  /  空间重构版  ·  唐岛湾校区  ·  中国石油大学（华东）'
 from footsteps import Sound
 def init(test=False,photo=False):
  pg.display.init()
@@ -398,6 +398,8 @@ if __name__=='__main__':
   if '--room-benchmark' in sys.argv or '--inside-test' in sys.argv or '--weather-test' in sys.argv or '--sky-check' in sys.argv or '--roam-test' in sys.argv or '--check' in sys.argv or '--window-check' in sys.argv:
    Path(sys.argv[-1]).mkdir(exist_ok=True)
    (Path(sys.argv[-1])/'error.txt').write_text(err,encoding='utf8')
+   # A headless check must exit on failure even in a windowed PyInstaller build.
+   if getattr(sys,'frozen',False):raise SystemExit(1)
    raise
   pg.quit()
   ctypes.windll.user32.MessageBoxW(0,err,CAPTION,16)

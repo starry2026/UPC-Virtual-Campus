@@ -10,16 +10,22 @@ boxes=np.frombuffer(gzip.open(ROOT/'geometry.gz').read(),'<f4').reshape(-1,12)
 def density(n):
  if n.startswith(('入口','生活阳台','空调','外窗')):return 0
  if n.startswith(('走廊','双跑','连廊')):return 5.4
- if n=='六人间':return 36.
+ if n.startswith(('城市','街区')):return 0
+ if n.startswith(('双人间','四人间','五人间','六人间','八人间')):return 21.
+ if n.startswith(('训练 ·','展台 ·','吊灯 ·','卡座 ·')):return 7.4
+ if n.startswith(('大厅 · 工科','大厅 · 逸夫','大厅 · 国际交流','大厅 · 基础实验','大厅 · 综合实验','大厅 · 行政中心')):return 2.35
+ if n.startswith('教学 ·'):return 8.4
+ if n.startswith('大厅 ·'):return 3.75
+ if n.startswith(('取餐','档口','书架','阅览桌','餐桌')):return 12.
  if n in ('gym','pool'):return 3.1
  if n=='门厅':return 12.
  if n in ('office','reading','guest','clinic','class','lecture','lab','meeting','library','dining','food','fitness'):return 16.
  return 10.5
 def part(k):return boxes[k['at']:k['at']+k['n']]
-def atlas(width):
+def atlas(width,factor=1.):
  table=np.zeros((len(boxes),6,4),'<u2');jobs={};order=[]
  for idx,k in enumerate(kits):
-  r=density(k['name'])
+  r=density(k['name'])*factor
   if not r:continue
   b=part(k);jobs[idx]=[]
   dim=b[:,3:6];sz=np.ceil(dim*r).astype(int)+1
@@ -81,8 +87,15 @@ def bake(samples):
  t=time.perf_counter()
  ctx=gl.create_standalone_context(require=430)
  shader=ctx.compute_shader(Path('bake_interior.comp').read_text('utf-8-sig'))
- width=6144
- rects,tasks,height=atlas(width)
+ width=8192
+ factor=1.
+ while True:
+  rects,tasks,height=atlas(width,factor)
+  if height<=16128:break
+  del rects,tasks
+  factor*=min(.974,(15840/height)**.61)
+  if factor<.49:raise RuntimeError('Too many unique faces for a 16k lightmap')
+ print('texel density factor',round(factor,4),flush=True)
  print('light atlas',width,height,'samples',samples,'kits',len(tasks),ctx.info['GL_RENDERER'],flush=True)
  target=ctx.texture((width,height),4,dtype='f1');target.bind_to_image(0,read=False,write=True)
  indirect=ctx.texture((width,height),4,dtype='f1');indirect.bind_to_image(1,read=False,write=True)

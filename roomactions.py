@@ -7,10 +7,12 @@ def install(g):
  from engine import mat
  g.renderer.rooms=RoomRenderer(g.renderer,mat)
  a=g.rooms=g.hud.room=g.renderer.rooms.session
- g.hud.group=g.hud.roompage=0;g.returnRoom='play';g.nearIndex=-1
+ g.hud.group=6;g.hud.tour_filter='all';g.hud.roompage=0;g.returnRoom='play';g.nearIndex=-1
 def menu(g,mode):
  if g.mode not in ('rooms','floorplan'):g.returnRoom=g.mode
- if mode=='rooms' and g.rooms.active:g.hud.group=g.rooms.b['group'];g.hud.roompage=0
+ if mode=='rooms':
+  g.hud.group=g.rooms.b['group'] if g.rooms.active else 0
+  g.hud.roompage=0
  g.switch(mode)
 def visit(g,idx,bed=False):
  a=g.rooms;a.outdoors(g.player,idx,True);a.enter(idx)
@@ -20,7 +22,7 @@ def leave(g,idx=None,show=False):
  a=g.rooms
  if show:a.outdoors(g.player,idx,True)
  elif a.active:
-  e=a.nearest_frame() or a.entry if idx==None else a.doors[idx]
+  e=a.nearest_frame() if idx==None else a.doors[idx]
   guide.begin(a,g.player,e,True)
  g.nearIndex=-1;g.switch('play')
 def dismiss(g):
@@ -34,9 +36,20 @@ def action(g,key):
  choice=key[0]if isinstance(key,tuple)else key
  if choice in ('room','stairs','hall','upfloor','downfloor'):a.guide=None
  if choice=='rooms':menu(g,'rooms')
+ elif choice=='highlights':
+  menu(g,'rooms');h.group=6;h.tour_filter='all';h.roompage=0
+ elif choice=='spot':
+  spot=(a.data['highlights']+a.data.get('districtViews',[]))[key[1]]
+  if 'fly' in spot:
+   dismiss(g);g.player.viewpoint(*spot['fly']);g.switch('play')
+   return True
+  b=a.bld[spot['b']]
+  visit(g,b['doors'][0]);a.setfloor(spot['f'])
+  if spot['n']:a.focus(a.plan['rooms'][spot['n']-1])
  elif choice=='floorplan' and a.active:menu(g,'floorplan')
  elif choice=='backrooms':g.switch(g.returnRoom)
- elif choice=='group':h.group=key[1];h.roompage=0
+ elif choice=='group':h.group=key[1];h.roompage=0;h.tour_filter='all'
+ elif choice=='filter':h.group=6;h.tour_filter=key[1];h.roompage=0
  elif choice=='roomnext' or choice=='roomprev':
   h.roompage=(h.roompage+(1 if choice=='roomnext'else -1))%max(1,ceil(len(items(h))/12))
  elif choice in ('visit','sleep','outside'):
@@ -49,7 +62,7 @@ def action(g,key):
   a.setfloor(a.floor)
   r=next((v for v in a.plan['rooms'] if v[0]==key[1]),None)
   if r==None:return True
-  a.x=r[1];a.y=r[2]+.481*r[3];a.yaw=0 if r[3]>0 else pi;a.pitch=-.079
+  a.focus(r)
   g.switch('play')
  elif choice in ('stairs','hall') and a.active:
   a.setfloor(a.floor)
@@ -76,16 +89,19 @@ def event(g,e):
    k=e.key
    if k in (pg.K_ESCAPE,pg.K_RETURN,pg.K_KP_ENTER) or (g.mode=='rooms'and k==pg.K_SLASH):action(g,'backrooms')
    elif k==pg.K_SLASH:action(g,'rooms')
+   elif k==pg.K_y:action(g,'highlights')
    elif g.mode=='floorplan':
     if k in (pg.K_PAGEUP,pg.K_UP):action(g,'upfloor')
     elif k in (pg.K_PAGEDOWN,pg.K_DOWN):action(g,'downfloor')
     elif k==pg.K_BACKSPACE:action(g,'leave')
+   elif k==pg.K_7:action(g,('group',6))
    elif pg.K_1<=k<=pg.K_6:action(g,('group',k-pg.K_1))
    elif k in (pg.K_PAGEDOWN,pg.K_RIGHT):action(g,'roomnext')
    elif k in (pg.K_PAGEUP,pg.K_LEFT):action(g,'roomprev')
   return True
  if e.type!=pg.KEYDOWN:return False
  k=e.key
+ if k==pg.K_y and g.mode in ('start','pause','play') and not (e.dict.get('mod',0)&pg.KMOD_SHIFT):action(g,'highlights');return True
  if k==pg.K_SLASH and g.mode!='map':action(g,'rooms');return True
  if g.mode=='play':
   if k in (pg.K_RETURN,pg.K_KP_ENTER):

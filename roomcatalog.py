@@ -14,7 +14,7 @@ CATS=['公寓','教学科研','图书与办公','餐饮与生活','体育场馆'
 LABEL={0:'文理楼',2:'南教楼',3:'荟萃苑餐厅',4:'玉兰苑餐厅',5:'图书馆总馆',6:'体育馆',7:'训练馆',8:'校医院',9:'唐岛湾餐厅',10:'工科实验楼 E 座',11:'留培楼',12:'学苑餐厅',13:'攀岩场服务房',14:'讲堂群',15:'南堂',16:'逸夫实验楼',34:'公寓东侧连廊 A',35:'公寓东侧连廊 B',36:'综合实验楼西区',37:'综合实验楼东区',38:'基础实验楼 D 区',39:'基础实验楼',40:'体测中心',48:'西区附房 A',49:'西区附房 B',50:'国际交流及会议中心',51:'会议中心北附楼',52:'南门西门房',53:'南门东门房',54:'北门西门房',55:'北门东门房',56:'北门东侧附房',57:'田径场北附房',58:'西北门门房',59:'唐岛湾餐厅北附楼',60:'东区门房',61:'小黄山附房',62:'换热站',63:'变电站',64:'东区运动场附房',65:'体育馆连接平台',66:'东门门房',67:'水源站',68:'西北运动区附房',69:'行政中心',70:'玉兰苑东附楼',72:'逸夫楼北侧附房',73:'田径场西附房',74:'游泳馆',75:'东区山地附房',76:'图书馆东馆',77:'研二楼便利店'}
 LABEL.update({v:(str(i)+'号学生公寓' if i<=19 else '研究生公寓'+str(i-19)+'号楼')for i,v in enumerate(DORMS,1)})
 LABEL.update({44+i:'工科实验楼 '+a+' 座'for i,a in enumerate('DCBA')})
-FLOORS={0:6,1:8,2:6,3:3,4:3,5:16,6:1,7:1,8:4,9:2,10:20,11:16,12:2,14:3,15:5,16:7,34:5,35:5,36:5,37:5,38:7,39:5,40:2,41:9,42:7,43:7,44:5,45:5,46:5,47:5,50:12,62:2,63:2,69:16,71:8,76:3}
+FLOORS={0:6,1:8,2:6,3:3,4:3,5:8,6:1,7:3,8:4,9:2,10:20,11:16,12:2,14:3,15:5,16:5,34:5,35:5,36:5,37:5,38:7,39:5,40:2,41:9,42:7,43:7,44:5,45:5,46:5,47:5,50:12,62:2,63:2,69:16,71:8,76:3}
 for i in range(17,34):FLOORS[i]=7 if i<=24 else 6
 def usecase(k):
  if k in DORMS:return 'dorm',0
@@ -41,13 +41,16 @@ for k in (18,19,21,23):
 def height(k):
  if k in DORMS:return 3.29
  if k in (34,35):return 3.41
- if k in (3,4,12):return 4.52
+ if k==14:return 4.568
+ if k==3:return 3.88
+ if k in (4,12):return 4.52
  if k==9:return 5.41
  if k==11:return 3.36
- if k==5:return 3.9
- if k==6:return 15.
- if k==7:return 10.1
- if k==74:return 5.96
+ if k==5:return 4.16
+ if k==6:return 19.76  # 17 m to the underside of the truss.
+ if k==16:return 4.422
+ if k==7:return 5.291
+ if k==74:return 4.56
  if k==76:return 6.55
  if k==40:return 4.65
  if k in (52,53,54,55,58,60,66,67,73,75,72):return 3.45
@@ -81,7 +84,7 @@ def catalog():
   if k in (41,42,43):angle=-.034
   if k==66:angle=.035
   length=max(u-x,v-y);depth=min(u-x,v-y)
-  if k==74:length,depth=57,17.5
+  if k==74:length,depth=66.,36.
   if k in (27,28,31):depth=17.7
   if k in (34,35):depth=7.88
   if k in (52,53,54,55,58,66):length,depth=u-x,v-y
@@ -91,6 +94,8 @@ def catalog():
   if k==1:mask=[-223,61,-102,93]
   if k in (52,53,54,55,58,66):mask=[x-1.3,y-1.3,u+1.3,v+1.3]
   rec=dict(id=k,name=LABEL[k],group=cat,kind=kind,base=[X,Y,z,angle],mask=mask,span=[length,depth],h=h,floors=FLOORS.get(k,1),doors=[])
+  if k==74:
+   rec.update(floors=4,floorNames=['B3','B2','B1','1F']);rec['base'][2]-=3*h
   buildings.append(rec)
  def place(k,anchor,away,idx=-1,txt=None,offset=.66,floor=0,style=0,spawn=None,side=False):
   x,y=anchor;dx,dy=np.asarray(anchor)-np.asarray(away)
@@ -145,7 +150,7 @@ def catalog():
  for i in range(3):
   x,y=visits[101+i][2][-1];u,v=visits[101+i][2][0]
   vec=np.array([x-u,y-v]);vec/=np.linalg.norm(vec)
-  place(74,(x+vec[0]*1.17,y+vec[1]*1.17),(u,v),101+i,'游泳馆 · '+'西中东'[i]+'门',.29,side=i!=1)
+  place(74,(x+vec[0]*1.17,y+vec[1]*1.17),(u,v),101+i,'游泳馆 · '+'西中东'[i]+'门',.29,side=i!=1,floor=3)
  for r,k,x,y,s,t in [(108,2,38.32,78,36,78),(109,5,-58,303.84,-58,295),(110,5,-10,391.84,-10,385),(111,76,341.2,204,334,204),(112,0,44.54,-145.5,40,-145.5),(113,14,287.5,583.2,287.5,591),(114,9,186.87,34.8,180,34.8),(115,9,257.6,29.32,260,29.32),(116,3,-276,178.1,-276,168),(117,3,-270,184.14,-270,169),(118,77,286.51,25.46,282,25.46)]:
   floor={115:1,116:1,117:2}.get(r,0)
   place(k,(x,y),(s,t),r,visits[r][0],0.,floor,spawn=(259.22,29.32)if r==115 else None,side=r in (110,113,115,117))

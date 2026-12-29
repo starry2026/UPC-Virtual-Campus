@@ -120,6 +120,59 @@ void main(){
  vec3 direct=vec3(.735,.668,.548)*lit*nd;
  if(orbit!=0){ambient=sqrt(fillLight)*(.914+.136*n.z);direct=sqrt(beam)*.65*lit*nd;}
  vec3 color=c*(ambient+direct);
+ // Measured bay coordinates survive turns in an irregular footprint.
+ if(M>=40 && M<=46){
+  vec2 grid=C.xy*vec2(128.,64.);
+  vec2 slot=floor(grid);
+  vec2 tile=fract(grid);
+  float block=floor(C.z*255.+.5);
+  float pick=grain2(vec2(block,94.));
+  float pane=grain2(slot+vec2(3.*block,173.));
+  float side=grain2(vec2(slot.x,block));
+  bool commercial=(M==45 || M==46 || M==44 || M==41) && grid.y<1.;
+  bool curtainwall=M==41;
+  vec3 plaster=mix(vec3(.786,.738,.647),vec3(.798,.823,.811),pick);
+  if(M==42||M==46)plaster=mix(vec3(.693,.441,.336),vec3(.896,.838,.717),smoothstep(.06,.8,pick));
+  if(M==43)plaster=mix(vec3(.652,.681,.643),vec3(.81,.619,.493),pick);
+  if(M==44)plaster=mix(vec3(.458,.57,.624),vec3(.73,.756,.71),pick);
+  if(curtainwall)plaster=mix(vec3(.21,.283,.33),vec3(.409,.535,.562),pick);
+  if(M==40 && mod(slot.x+block,4.)<1.)plaster*=vec3(.72,.685,.632);
+  if(grid.y<1. && !commercial)plaster*=vec3(.732,.746,.757);
+  vec2 sizeW=vec2(.28+.049*pick,.286);
+  if(M==40)sizeW=vec2(.341,.302);
+  if(M==43)sizeW=vec2(.372,.296);
+  if(M==44)sizeW=vec2(.402,.18);
+  if(curtainwall)sizeW=vec2(.467,.385);
+  if(commercial)sizeW=vec2(.445,.362);
+  float sill=commercial?.471:(M==44?.605:.532);
+  vec2 T=tile-vec2(.5,sill);
+  vec2 edges=sizeW-abs(T);
+  float margin=min(edges.x,edges.y);
+  float aa=clamp(.53*max(fwidth(grid).x,fwidth(grid).y),.001,.23);
+  float glass=smoothstep(.007-aa,.007+aa,margin);
+  float recess=1.-smoothstep(-.031-aa,.001+aa,margin);
+  float line=1.-smoothstep(.009-aa,.01+aa,min(abs(T.x),abs(T.y-sizeW.y*.39)));
+  float horizontal=1.-smoothstep(.012-aa,.017+aa,abs(tile.y-.034));
+  float border=1.-smoothstep(.01-aa,.037+aa,abs(margin));
+  float shade=1.-.197*horizontal-.36*border-.084*recess*step(-.064,margin);
+  c=plaster*(.945+.048*side+.024*noise(uv*7.));
+  vec3 wall=c*(ambient+direct)*shade;
+  vec3 coat=mix(vec3(.083,.164,.203),vec3(.228,.291,.306),pick);
+  vec3 beyond=mix(vec3(.117,.185,.193),sky(R)*vec3(.606,.761,.81),smoothstep(-.19,.119,R.z+.047*noise(uv*.15)));
+  vec3 inside=coat*(ambient+.46*direct)*(.66+.614*pane);
+  float fabric=smoothstep(.674,.874,pane)*step(tile.x,.32+side*.5)*step(.24,T.y+.463);
+  inside=mix(inside,vec3(.59,.55,.462)*(ambient+.36*direct),.68*fabric);
+  vec3 paneC=mix(inside,beyond*(.755+.376*side),min(.91,(curtainwall?.487:.259)+.55*f));
+  float glow=orbit==0?.022+.163*climate.x:(orbit==2?.63:orbit==1?.16:.91);
+  float occupancy=smoothstep(commercial?.148:.593,commercial?.31:.729,pane);
+  vec3 lightCol=mix(vec3(1.12,.724,.393),vec3(.616,.804,.946),smoothstep(.891,.967,pane));
+  paneC+=glow*lightCol*occupancy*(.655+.27*step(.06,T.y))*(1.-.43*fabric);
+  paneC*=1.-.214*step(sizeW.y-.073,T.y)*detail;
+  paneC=mix(paneC,vec3(.183,.217,.216)*(ambient+.64*direct),max(line*.85,border*.93)*detail);
+  float small=smoothstep(.19,.56,aa+pixel*.067);
+  color=mix(wall,paneC,mix(glass,4.*sizeW.x*sizeW.y,small));
+  color*=.759+.241*smoothstep(.06,2.94,grid.y);
+ }
  if(M==15||M==0||M==28||M==14){
   color+=vec3(.064,.051,.036)*c*(1.-abs(n.z))*exp(-max(P.z,0.)*.115);
   color+=lit*vec3(.061,.055,.048)*pow(max(dot(reflect(D,n),sun),0.),16.);

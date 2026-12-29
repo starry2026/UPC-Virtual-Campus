@@ -9,10 +9,25 @@ async function buildRooms(){
  const xy=new Float32Array(Math.ceil(rect.length/4096)*4096);xy.set(rect);
  const look=new T.DataTexture(xy,1024,xy.length/4096,T.RGBAFormat,T.FloatType);
  look.needsUpdate=true;look.magFilter=look.minFilter=T.NearestFilter;put('atlasRect',look);
- const irradiance=new T.Texture(lightImage);
+ // Texture coordinates in the instance buffer address the full bake in pixels.
+ // Preserve that denominator when reducing memory on a touch display.
+ async function lightBitmap(raw){
+  if(!lightMode)return raw;
+  const tw=Math.floor(raw.width*.5),th=Math.floor(raw.height*.5);
+  const small=await createImageBitmap(raw,{resizeWidth:tw,resizeHeight:th,resizeQuality:'low',premultiplyAlpha:'none',colorSpaceConversion:'none'});
+  raw.close();return small;
+ }
+ const original='vec2('+lightImage.width+'.0,'+lightImage.height+'.0)';
+ const roomShader=glsl.roomsF.replaceAll('vec2(textureSize(irradiance,0))',original).replaceAll('vec2(textureSize(bounced,0))',original);
+ // Clamp each quad to complete reduced texels so adjacent atlas faces
+ // cannot leak into a thin slab at oblique viewing angles.
+ const roomVertex=lightMode?glsl.roomsV.replace('lm=r.xy+vec2(.5)+r.zw*vec2(uvw[(ax+1)%3],uvw[(ax+2)%3]);',
+  'vec2 lo=ceil(r.xy*.5)*2.+1.;vec2 hi=floor((r.xy+r.zw+1.)*.5)*2.-1.;vec2 mid=r.xy+.5+r.zw*.5;lm=mix(min(lo,mid),max(hi,mid),vec2(uvw[(ax+1)%3],uvw[(ax+2)%3]));'):glsl.roomsV;
+ const irradiance=new T.Texture(await lightBitmap(lightImage));
  irradiance.flipY=false;irradiance.minFilter=irradiance.magFilter=T.LinearFilter;
  irradiance.generateMipmaps=false;irradiance.needsUpdate=true;
- const bounce0=new T.Texture(await image('bounced.png'));
+ const bounce0=new T.Texture(await lightBitmap(await image('bounced.png')));
+ document.body.dataset.lightmap=irradiance.image.width+'x'+irradiance.image.height;
  bounce0.flipY=false;bounce0.minFilter=bounce0.magFilter=T.LinearFilter;
  bounce0.generateMipmaps=false;bounce0.needsUpdate=true;
  const fittings=await unpack('fixtures',Float32Array);
@@ -32,12 +47,12 @@ async function buildRooms(){
   g.setAttribute('pos',new T.InterleavedBufferAttribute(coords,3,0));
   g.setAttribute('position',g.getAttribute('pos'));g.setAttribute('nor',new T.InterleavedBufferAttribute(coords,3,3));
   ['boxA','boxB','boxC'].forEach((tag,j)=>g.setAttribute(tag,new T.InterleavedBufferAttribute(buf,4,j*4)));
-  const mat=new T.RawShaderMaterial({uniforms:U,glslVersion:T.GLSL3,vertexShader:glsl.roomsV,fragmentShader:glsl.roomsF,
+  const mat=new T.RawShaderMaterial({uniforms:U,glslVersion:T.GLSL3,vertexShader:roomVertex,fragmentShader:roomShader,
      side:T.FrontSide,depthWrite:!glass,transparent:glass,depthTest:true});
   const m=new T.Mesh(g,mat);m.frustumCulled=false;interiorScene.add(m);
   return {g,m,buf,lim,size:0}
  }
- const passes=[make(0,78000,false),make(1,42000,false),make(0,14000,true)];
+ const passes=[make(0,165000,false),make(1,62000,false),make(0,24000,true)];
  function add(ki,x,y,z,a,preview=false){
   const {at,n}=data.kits[ki],c=Math.cos(a),s=Math.sin(a);
   for(let i=at;i<at+n;i++){
@@ -53,6 +68,7 @@ async function buildRooms(){
  let cache='',lastText='';
  const viewHint=$('hint').textContent;
  const showFloor=()=>f+1+(b?.offset||0);
+ const floorText=()=>b?.floorNames?.[f]||(showFloor()+' F');
  function closest(){
   if(b||cam.position.z>115)return null;
   const P=cam.position;
@@ -85,6 +101,7 @@ async function buildRooms(){
     if(!here&&!plan.stair.length)continue;
     plan.pieces.forEach(([ki,u,v,w,t,num],i)=>{
      if(!here&&i!==plan.stairIndex){
+      if(data.plans[b.levels[f]].paired===j)return;
       if(flight===null||!(j===flight||j===flight+1))return;
       if(num&&Math.abs(u-plan.stair[0])>plan.W*1.49)return;
      }
@@ -95,6 +112,7 @@ async function buildRooms(){
    const ghost=see?data.buildings[see.b]:null;
    U.cutaway.value.set(...(ghost?ghost.mask:[0,0,0,0]));U.cutBase.value=ghost?Math.min(ghost.base[2]-.152,.074):0;U.floorNum.value=0;
    for(const e of data.doors)add(e.kit,...e.world)
+   if(data.streets!=null)add(data.streets,0,0,0,0)
    for(let j=0;j<rig.length;j+=5){
     const dx=tiles[0]-rig[j+1],dy=tiles[1]-rig[j+2],dz=tiles[2]-rig[j+3];
     if(dx*dx+dy*dy+dz*dz<84*84)add(rig[j],rig[j+1],rig[j+2],rig[j+3],rig[j+4]);
@@ -126,7 +144,7 @@ async function buildRooms(){
   document.body.classList.toggle('indoors',!!b);
   $('views').hidden=!!b;
   $('roomTools').hidden=!b;
-  $('bedQuick').hidden=!!b;
+  $('bedQuick').hidden=false;
   $('floorUp').disabled=$('floorDown').disabled=!b||b.floors<=1;
   $('nextRoom').disabled=!q||!q.rooms.length;
   document.body.dataset.walk=guide?(guide.out?"exit":"enter"):"";
@@ -159,11 +177,24 @@ async function buildRooms(){
   camera();expires=performance.now()+230;
  }
  function current(){
-  if(!b||flight!==null||Math.abs(y)<q.hall+.053)return;
+  if(!b||flight!==null)return;
+  if(q.sectors)return sector()[0]||undefined;
+  if(q.open){
+   let row,area=Infinity;
+   q.areas.forEach(([l,d,r,t],i)=>{
+    if(x>=l&&x<=r&&y>=d&&y<=t&&(r-l)*(t-d)<area){row=q.rooms[i];area=(r-l)*(t-d)}
+   });
+   return row
+  }
+  if(Math.abs(y)<q.hall+.053)return;
   return q.rooms.find(row=>y*row[3]>0&&Math.abs(x-row[1])<q.W*.5);
  }
  function toRoom(row){
-  if(!row)return;guide=null;setLevel(f);x=row[1];y=row[2]+row[3]*.453;angle=(row[3]>0?0:Math.PI)-origin()[3];pitch=-.082;
+  if(!row)return;guide=null;setLevel(f);
+  if(q.open){
+   [x,y,angle,pitch]=q.areas[row[0]-1].slice(4);angle-=origin()[3];z=surfaceZ()
+  }else{x=row[1];y=row[2]+row[3]*.46;angle=(row[3]>0?0:Math.PI)-origin()[3];pitch=-.082}
+  document.body.dataset.destination=String(row[0]);
   clearMove();camera()
  }
  function next(dir=1){
@@ -178,17 +209,18 @@ async function buildRooms(){
  }
  function blocked(X,Y){
   const door=barrier(X,Y);if(door!==null)return door;
+  if(q.featureStair){
+   const [sx,bot,top,w]=q.featureStair;
+   if(abs(X-sx)<w*.5-.238&&Y>top-.342&&Y<bot+.342)return (f===1&&Y>bot-.7)||(f===0&&Y<top+.7)
+  }
   if(Math.abs(X)>q.L*.5-.297||Math.abs(Y)>q.D*.5-.297)return true;
   let j=flight===null?f:flight+Number((X-q.stair[0])*q.stair[1]>0);
-  for(const v of data.plans[b.levels[j]].blocks){
-   if(X>v[0]-.199&&Y>v[1]-.199&&X<v[2]+.199&&Y<v[3]+.199)return true
-  }
-  return false
+  return solidAt(data.plans[b.levels[j]],X,Y)
  }
  function stair(){
-  if(!q.stair.length)return;
+  if(onAtrium()||!q.stair.length)return;
   const [cx,s,run,start,w]=q.stair,u=(x-cx)*s,t=y*s-q.hall;
-  if(flight===null&&Math.abs(u)<w*.5-.045&&t>.025){
+  if(flight===null&&Math.abs(u)<w*.5-.045&&t>.025&&t<q.stair[5]){
    const j=f-Number(u>0);
    if(j>=0&&j<b.floors-1)flight=j;
   }
@@ -246,10 +278,10 @@ async function buildRooms(){
  function draw(t){
   U.phase.value=t*.001;
   if(b)R.clearDepth();
-  if(b||cam.position.z<130)R.render(interiorScene,cam);
+  R.render(interiorScene,cam);
   let text='';
   if(b){
-   const v=current();text=b.name+'  /  '+showFloor()+' F   ·   '+(v?(100*showFloor()+v[0])+' '+(q.balcony&&Math.abs(y)>q.hall+7.32?'阳台':data.labels[v[4]]):flight!==null?'楼梯间':q.hall?(Math.abs(y)<q.hall?'走廊':'门厅'):data.labels[b.kind]||'服务厅');
+   text=b.name+'  /  '+floorText()+'   ·   '+activeLocation();
   }else{
    nearDoor=closeBy();if(nearDoor)text='Enter   进入 '+nearDoor.title;
   }
@@ -259,7 +291,7 @@ async function buildRooms(){
   if(text!==lastText){
    $('roomStatus').textContent=text;$('roomStatus').hidden=!text;lastText=text;
   }else if(!text)$('roomStatus').hidden=true;
-  $('hint').textContent=b?'WASD 移动　拖动转向　[ ] 换房间　PgUp / PgDn 换层　Backspace 步行出楼':viewHint;
+  $('hint').textContent=b?'WASD 移动　拖动转向　[ ] 换位置　PgUp / PgDn 换层　Backspace 步行出楼':viewHint;
  }
 
  const panelEl=$('buildings'),list=$('buildingList'),tabs=$('roomTabs');
@@ -274,10 +306,12 @@ async function buildRooms(){
   if(!panelEl.open)panelEl.showModal();
   panelEl.scrollTop=0
  }
- function directory(j=grp){
+ function directory(j=grp===6?(b?.group||0):grp){
   grp=j;open('楼宇漫游','室内为模拟布局，选择门口可先看外观。靠近入口按 Enter 进楼。');
+  button(tabs,'精选空间',()=>directory(6)).setAttribute('aria-pressed',String(j===6));
   data.groups.forEach((name,k)=>button(tabs,name,()=>directory(k)).setAttribute('aria-pressed',String(k===j)));
   list.className='entries';
+  if(j===6){tabs.replaceChildren();showSpots();return}
   for(const idx of data.order){
    const rec=data.buildings[idx];if(rec.group!==j)continue;
    const row=document.createElement('section'),txt=document.createElement('div'),name=document.createElement('strong'),info=document.createElement('small');
@@ -292,13 +326,15 @@ async function buildRooms(){
  }
  function plan(){
   if(!b)return;
-  open(b.name+'   /   '+showFloor()+' F','示意平面图。点门牌进入房间，点出口后将步行出楼，WASD 可取消。');
+  open(b.name+'   /   '+floorText(),q.open?q.story+'。点击编号或名称即可到达，座位及尺寸为模型估算。':'示意平面图。点门牌进入房间，点出口后将步行出楼，WASD 可取消。');
   button(tabs,'楼宇目录',()=>directory());
   if(f>0)button(tabs,'下一层',()=>{lift(-1);plan()});
   if(f<b.floors-1)button(tabs,'上一层',()=>{lift(1);plan()});
-  button(tabs,'沿原路步行出楼',()=>{close();leave(entry.id)});
+  button(tabs,'回原入口',()=>{close();leave(entry.id)});
+  if(q.open)button(tabs,'就近步行出楼',()=>{close();leave()});
   list.className='levels';
-  if(q.hall){
+  if(q.open)metricPlan();
+  else if(q.hall){
    const n=Math.round(q.L/q.W);
    list.style.setProperty('--count',n);
    for(const s of [1,-1]){
@@ -308,8 +344,8 @@ async function buildRooms(){
      const ex=q.exits.find(t=>t[4]===s&&Math.abs(t[1]-u)<.11);
      if(rm){
       const el=button(row,String(100*showFloor()+rm[0]),()=>{close();toRoom(rm)},rm===current()?'chosen':'');
-      el.title=data.labels[rm[4]];
-      if(n<=14){const label=document.createElement('small');label.textContent=el.title;el.append(label)}
+      el.title=roomTitle(rm);
+      if(n<=14||rm[4]==='dorm'){const label=document.createElement('small');label.textContent=el.title.split(' · ')[0];el.append(label)}
      }else if(ex)button(row,'出口',()=>{close();leave(ex[0])},'doorOut');
      else{
       const stairwell=q.stair.length&&Math.abs(q.stair[0]-u)<.1&&q.stair[1]===s;
@@ -335,6 +371,7 @@ async function buildRooms(){
    else if(b&&(code==='PageUp'||code==='PageDown')){ev.preventDefault();lift(code==='PageUp'?1:-1);plan()}
    return true
   }
+  if(code==='KeyY'){ev.preventDefault();directory(6);return true}
   if(code==='KeyV'){silent=!silent;return true}
   if(code==='Slash'){ev.preventDefault();directory();return true}
   if(code==='Enter'||code==='NumpadEnter'){
@@ -351,12 +388,16 @@ async function buildRooms(){
   ev.preventDefault();return true
  }
  $('buildingOpen').onclick=()=>directory();$('buildingClose').onclick=close;
- $('bedQuick').onclick=()=>enter(data.buildings[27].doors[0],true);
+ $('bedQuick').onclick=()=>directory(6);
  $('roomExit').onclick=()=>leave();$('roomGuide').onclick=plan;
  $('nextRoom').onclick=()=>next(1);$('floorDown').onclick=()=>lift(-1);$('floorUp').onclick=()=>lift(1);
  $('roomStatus').onclick=()=>{if(b)plan();else if(nearDoor)walkIn(nearDoor)};
  panelEl.addEventListener('close',()=>{document.activeElement?.blur()});
  function follow(){
+  const area=location.hash.match(/^#district-([0-9]+)$/);
+  if(area){const pick=data.districtViews?.[Number(area[1])];if(pick)flySpot(pick);return}
+  const zone=location.hash.match(/^#zone-(\d+)-(\d+)-(\d+)$/);
+  if(zone){visitSpot(Number(zone[1]),Number(zone[2])-1,Number(zone[3]));return}
   const m=location.hash.match(/^#(door|bed|visit)-([0-9]{1,3})$/);
   if(!m)return;
   const i=Number(m[2]);

@@ -62,6 +62,8 @@ void main(){
  vec3 p=(uvw-.5)*extent;
  vec3 n=abs(axisN);
  vec2 st=n.z>.65?p.xy:n.y>.65?p.xz:p.yz;
+ // Keep the curved library's swept floor strips in one texture frame.
+ if(word==812&&n.z>.65)st=worldP.xy;
  vec2 q=st;
  float g=gnoise(st*51.)-.5;
  float speck=grain(q*324.)-.5;
@@ -104,7 +106,7 @@ void main(){
   float weave=sin(st.x*1514.)*sin(st.y*1477.)*.069;
   float warp=gnoise(st*vec2(17.,3.4))-.5;
   base*=1.+.16*g+.13*speck+weave*(1.-smoothstep(.68,2.57,d))+.11*warp;
-  if(word>=91&&word<=96){
+  if(word>=91&&word<=98){
    float fold=sin(st.x*29.+st.y*5.+warp*5.8)*.046;
    float piping=lines(st,vec2(.431,.514),.0021);
    base*=1.+fold-.078*piping+.06*sin(float(word+floorNum*3));
@@ -116,6 +118,20 @@ void main(){
  else if(matId==5||matId==19){gloss=.854;base+=vec3(.023,.028,.032);}
  else if(matId==0||matId==16){base*=1.+.048*g+.038*speck+.031*worn;gloss=.078;}
  else{base*=1.+.04*speck;gloss=.266;}
+ if(word>=740&&word<758&&n.y>.91){
+  float w=float(word-740),f=3.+mod(w,3.);
+  vec2 id=vec2(floor(uvw.x*f),w+33.);
+  float u=fract(uvw.x*f),v=uvw.z;
+  float b=grain(id*vec2(31.,17.));
+  vec3 ink=mix(vec3(.051,.128,.162),vec3(.739,.583,.319),b);
+  vec3 spine=mix(base,ink,.481*b);
+  float slit=1.-smoothstep(.018,.059,min(u,1.-u));
+  float card=(1.-smoothstep(.054,.068,abs(v-.19)))*smoothstep(.22,.27,min(u,1.-u)+.13);
+  float title=step(.319,grain(vec2(id.y+id.x*7.,floor(v*25.))))*step(.39,v)*step(v,.867)*step(.226,abs(fract(v*25.)-.5))*step(abs(u-.5),.165);
+  spine=mix(spine,vec3(.794,.774,.64),.832*card+.619*title);
+  spine*=.96+.163*sin(u*3.142)-.57*slit;
+  base=mix(base,spine,1.-smoothstep(3.,12.,d));
+ }
  if(matId!=5&&matId!=19&&matId!=10)materialDetail(base,gloss,N,st,d,n);
  ref=reflect(-V,N);ndv=clamp(dot(N,V),.0,1.);fres=pow(1.-ndv,4.);
  vec3 lightmap=lit!=0?texture(irradiance,lm/vec2(textureSize(irradiance,0))).rgb:vec3(.788,.232,.065);

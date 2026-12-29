@@ -3,7 +3,8 @@ from relief import terrain
 from PIL import Image
 from pathlib import Path
 import numpy as np
-Image.MAX_IMAGE_PIXELS=130000000
+# The two local lightmaps are bounded by the packer in bake_inside.py.
+Image.MAX_IMAGE_PIXELS=8192*16128
 D=Path(__file__).resolve().parent/'data'
 # Name, position, horizontal heading (clockwise from campus north), pitch, landmark.
 SPOTS=[
@@ -45,6 +46,8 @@ ENTRANCES=json.loads((D/'doorviews.json').read_text('utf8'))
 class World:
  def __init__(self):
   im=Image.open(D/'collision.png')
+  from district_runtime import district_obstacles
+  district_obstacles(D,im)
   self.grid=np.empty((im.height,im.width),'u1')
   for j in range(0,im.height,256):self.grid[j:j+256]=np.asarray(im.crop((0,j,im.width,min(j+256,im.height))))
  def ground(self,x,y):
@@ -140,6 +143,13 @@ class Player(Pilot):
      self.vx=self.vy=self.vz=0.;self.yaw=radians(yaw);self.pitch=radians(pitch);self.on=True
      self.dist=0;self.visits.add(i);return
   raise ValueError(name)
+ def viewpoint(self,x,y,h,heading,pitch):
+  self.viewName=None;self.threshold=None
+  self.flyto(x,y,h,heading,pitch)
+  if h<3:
+   z=self.world.surface(x,y)
+   if z<80:
+    self.z=z;self.eye=z+1.65;self.flying=False;self.on=True;self.dist=0
  def turn(self,dx,dy,sens=.002):
   self.yaw=(self.yaw+dx*sens)%tau;self.pitch=max(-1.565,min(1.54,self.pitch-dy*sens))
  def step(self,dt,f,r,run,jump):

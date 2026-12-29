@@ -1,7 +1,7 @@
 from guide import *
 from indoor import Inside
 from walk import World,Player
-from math import dist
+from math import dist,sin,cos
 from pathlib import Path
 import time,sys,json
 from collections import Counter
@@ -13,7 +13,7 @@ def test(out):
   floor=a.floor if a.active else -1
   begin(a,p,e,leaving)
   peak=0;seen=0;err=''
-  for tick in range(7200):
+  for tick in range(14500):
    if not a.guide:break
    start=a.active
    o=a.pose() if start else p;xyz=(o.x,o.y,o.eye);angle=o.yaw
@@ -29,7 +29,7 @@ def test(out):
    peak=max(peak,difference/dt)
   if seen!=1 or a.active==leaving or a.guide:err+=' incomplete'
   if a.active and a.entry!=e or not a.active and a.bridge!=e:err+=' wrong'
-  if peak>5.35:err+=' speed'
+  if peak>(10.4 if a.plan.get('open') else 5.35):err+=' speed'
   result=[audit,e['id'],floor,tick,round(peak,3),err]
   if err:
    bad.append(result+[a.active,round(a.x,2),round(a.y,2),[round(v,2)for v in uv(e,p.x,p.y)],a.floor,a.flight,round(a.ride,2)])
@@ -44,7 +44,14 @@ def test(out):
   for f in range(b['floors']):
    a.enter(e['id']);a.setfloor(f)
    if a.plan['rooms']:
-    r=a.plan['rooms'][len(a.plan['rooms'])//4];_,a.x,y,s,k,_=r;a.y=y+(.44 if k!='dorm' else (7.88 if a.plan['balcony'] else 6.355))*s
+    r=a.plan['rooms'][len(a.plan['rooms'])//4];a.focus(r)
+    if r[4]=='dorm':
+     depth=(a.plan['roomDepth']+.54) if a.plan['balcony'] else 6.355
+     if a.plan.get('court'):
+      x,y,theta,_=a.plan['frames'][str(r[0])]
+      a.x=x-sin(theta)*depth;a.y=y+cos(theta)*depth
+     else:a.y=r[2]+depth*r[3]
+     if a.current()!=r:raise AssertionError(('room frame',b['id'],f,r))
     if a.blocked(a.x,a.y):raise AssertionError((b['id'],f,r))
    elif b['kind']=='link':a.x=12.;a.y=0.
    elif b['kind']=='gym':a.x=10.;a.y=4.

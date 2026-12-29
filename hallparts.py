@@ -92,7 +92,29 @@ def smallHall(L,depth,H,kind,title):
  k.b(0,.07,2.302,W,.17,H-2.38,WALLC,WALL)
  k.tag(0,.172,2.407,1.134,.203,'出  口    EXIT',GREEN,CHALK,pi)
  light(k,0,D*.515,H-.149,min(1.39,W*.471),.38)
- if W<5.05 or D<4.6:
+ if D>25. and W>12.:
+  tint='325767' if kind=='fitness' else '397069' if '餐厅' in title or '苑' in title else '714b38'
+  for s in (-1,1):
+   k.b(s*1.598,D/2,.003,.087,D-.26,.006,tint,STONE)
+   for n,v in enumerate(np.arange(3.351,D-2.53,5.608)):
+    light(k,.281*W*s,v,H-.153,2.181,.265)
+    t=s*(W*.5-1.027)
+    if n%3==1:
+     plant(k,t,v,1.25)
+     poster(k,s*(x0-.106),v,1.724,-s*pi/2,1.841,.92,'场馆导引' if kind=='fitness' else '服务信息')
+    elif n%2 and kind!='fitness':
+     table(k,t*.748,v,1.193,3.416,.787,'c59765')
+     for dx in (-1,1):
+      for a in (-1,0,1):chair(k,t*.748+dx*.987,v+a*.916,dx*pi/2,tint)
+    else:
+     bench(k,t,v,5,-s*pi/2)
+    if n%2==0:
+     k.b(0,v,H-.389,W-.181,.341,.256,'e5dfd4',PLASTER)
+     k.b(s*2.627,v,.002,.422,.422,H-.219,'dad4c8',STONE)
+     k.stop(s*2.627,v,.458,.458)
+  k.tag(0,D-.179,2.142,4.327,.417,title,tint)
+  for v in np.arange(4.609,D-3.432,4.631):light(k,0,v,H-.151,1.556,.301)
+ elif W<5.05 or D<4.6:
   # Small desks face the entry without blocking the walk-in space.
   w=min(1.65,W-.6)
   y=D-(.474 if D<3.37 else .731)
@@ -178,22 +200,8 @@ def openCourt(L,D,H,kind):
    for r in range(3):
     for sx in (-1,1):
      for i in range(11):
-      bench(k,sx*(2.6+1.81*i),y+a*(11.2+r*1.28),3,0 if a>0 else pi) if D>31 and L>49 else None
+      bench(k,sx*(2.6+1.81*i),y+a*(11.2+r*1.28),3,0 if a>0 else pi) if 31<D<52 and L>49 else None
   k.b(0,y,.031,.088,h,.015,IVORY,PAINT)
   for j in range(48):k.b(1.87*cos(j*pi/24),y+1.87*sin(j*pi/24),.038,.254,.063,.012,IVORY,PAINT,j*pi/24+pi/2)
   k.tag(0,D-.411,H*.66,5.9,1.5,'中国石油大学（华东）',BLUE)
- else:
-  L0=min(50,L-6);W0=min(D-5,13.5)
-  k.b(0,D/2,.015,L0,W0,.041,'3497b5',GLASS);k.stop(0,D/2,L0,W0)
-  for i in range(6):
-   y=(i-2.5)*W0/5+D/2
-   k.b(0,y,.062,L0,.097,.044,'ebd264' if i in (1,4) else 'be584a',RUG)
-   if i<5:k.b(0,y+W0/10,.067,L0-.8,.101,.003,'296486',PAINT)
-  for s in (-1,1):
-   for i in range(5):
-    y=(i-2)*W0/5+D/2
-    k.b(s*(L0*.5+.42),y,0,.706,.526,.41,'dfdfd3',TILE)
-    k.b(s*(L0*.5+.42),y,.409,.751,.59,.103,BLUE,RUG)
-    k.stop(s*(L0*.5+.42),y,.723,.581)
-  k.tag(0,D-.25,H*.65,4.22,.73,'游泳馆',BLUE)
  return k

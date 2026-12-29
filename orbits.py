@@ -20,7 +20,7 @@ VALUES=[
  ((.039,.07,.124),(.168,.248,.389),(.152,.213,.302)),
  ((.047,.087,.107),(.219,.396,.472),(.129,.226,.261))]
 WEATHER=('晴天','下雨','下雪')
-DEFAULT=9
+DEFAULT=0
 def pane_data(n):
  v=np.zeros((n,4),'u1')
  if n>100000:
@@ -35,7 +35,7 @@ class Skies:
   self.atlas=ctx.texture((self.width,self.width//2),3,alignment=1)
   self.atlas.repeat_x=True;self.atlas.repeat_y=False
   self.pool=ThreadPoolExecutor(2)
-  self.images={k:self.pool.submit(self.read,k) for k in (DEFAULT,DEFAULT+1,DEFAULT-1)}
+  self.images={k:self.pool.submit(self.read,k) for k in ((DEFAULT+j)%len(NAMES) for j in (0,1,-1)) if k}
  def read(self,k):
   with Image.open(D/(str(k)+'.jpg')) as im:
    im.draft('RGB',self.atlas.size)

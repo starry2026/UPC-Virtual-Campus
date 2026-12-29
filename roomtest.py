@@ -12,7 +12,7 @@ def check_inside(g,dest):
   g.event(pg.event.Event(pg.KEYUP,key=k,mod=0))
  def reach(inside):
   import roomactions
-  for _ in range(4400):
+  for _ in range(10020):
    if not a.guide:break
    roomactions.walk(g,1/51,0,0,False,0,0)
   assert a.guide is None and a.active==inside,('walk incomplete',a.active,a.b and a.b['id'],a.floor,a.x,a.y,p.x,p.y)
@@ -29,9 +29,10 @@ def check_inside(g,dest):
   g.event(pg.event.Event(pg.MOUSEBUTTONDOWN,button=1,pos=(x,y)))
   g.event(pg.event.Event(pg.MOUSEBUTTONUP,button=1,pos=(x,y)))
  snap(0);click(150,347);assert g.mode=='rooms';snap(1)
- click(404,219);assert a.active and a.current()[4]=='dorm'
+ click(318,143);frame();click(404,219);assert a.active and a.current()[4]=='dorm'
  snap(2);key(pg.K_RETURN);assert g.mode=='floorplan';snap(3)
- click(189,278);assert g.mode=='play';snap(4)
+ target=next(rect for rect,k in g.hud.buttons if k==('room',2))
+ click(round((target[0]+target[2])/2),round((target[1]+target[3])/2));assert g.mode=='play' and a.current()[0]==2;snap(4)
  key(pg.K_RIGHTBRACKET);r=a.current()
  key(pg.K_LEFTBRACKET);assert a.current()!=r
  key(pg.K_PAGEUP);assert a.floor==1;snap(5)
@@ -77,11 +78,16 @@ def check_inside(g,dest):
     key(pg.K_RETURN)
   assert a.active and a.entry['id']==i,('walk into',i,a.entry['id'],p.x,p.y)
  g.hidden=True
- for num,k,kind in [(14,27,'dorm'),(15,71,'dorm'),(16,43,'dorm'),(17,2,'class'),(18,5,'reading'),(19,76,'library'),(20,4,'dining'),(21,9,'food'),(22,11,'guest'),(23,50,'meeting'),(24,8,'clinic'),(25,10,'lab'),(26,40,'fitness'),(27,6,''),(28,74,''),(29,77,''),(30,17,'wash'),(31,25,'shower')]:
+ for num,k,kind in [(14,27,'dorm'),(15,71,'dorm'),(16,43,'dorm'),(17,2,'class'),(18,5,'reading'),(19,76,'library'),(20,4,'dining'),(21,9,'food'),(22,11,'guest'),(23,50,'auditorium'),(24,8,'clinic'),(25,10,'maker'),(26,40,'fitness'),(27,6,'gym'),(28,74,'pool'),(29,77,''),(30,17,'wash'),(31,25,'shower')]:
   a.enter(a.bld[k]['doors'][0])
   if kind=='shower':a.lift(1)
+  if kind=='pool':
+   assert a.floor==3 and a.b['floorNames'][a.floor]=='1F'
+   a.lift(-1);assert a.b['floorNames'][a.floor]=='B1'
+   a.lift(-1);assert a.b['floorNames'][a.floor]=='B2'
   if kind:
-   r=next(row for row in a.plan['rooms'] if row[4]==kind)
+   r=next((row for row in a.plan['rooms'] if row[4]==kind),None)
+   assert r is not None,(a.b['name'],a.floor,kind,{row[4]for row in a.plan['rooms']})
    g.action(('room',r[0]))
   snap(num)
  # Use a room, turn, switch weather and walk out through a secondary door.
@@ -97,7 +103,28 @@ def check_inside(g,dest):
  snap(34);key(pg.K_RETURN);reach(True);assert a.active
  key(pg.K_f);assert not a.active and p.flying
  snap(35)
- result=dict(buildings=len(seen),doors=len(a.doors),floors=sum(b['floors'] for b in a.bld),screens=36,graphics=g.renderer.ctx.info['GL_RENDERER'],time=round(time.perf_counter()-t0,2))
+ g.event(pg.event.Event(pg.KEYDOWN,key=pg.K_y,mod=pg.KMOD_SHIFT))
+ assert g.mode=='play'
+ g.event(pg.event.Event(pg.KEYDOWN,key=pg.K_y,mod=pg.KMOD_SHIFT))
+ key(pg.K_y);frame();assert g.mode=='rooms' and g.hud.group==6
+ from roomui import items,TOPICS,highlights
+ selected=[]
+ for tag,name in TOPICS[1:]:
+  target=next(rect for rect,k in g.hud.buttons if k==('filter',tag))
+  click(round((target[0]+target[2])/2),round((target[1]+target[3])/2));frame()
+  assert g.hud.tour_filter==tag and len(items(g.hud))>0
+  selected.extend(highlights(a).index(b) for b in items(g.hud))
+  assert next(k[1]for rect,k in g.hud.buttons if k[0]=='spot')==highlights(a).index(items(g.hud)[0])
+ assert sorted(selected)==list(range(len(highlights(a))))
+ g.action(('filter','all'));frame()
+ for i,spot in enumerate(a.data['highlights']):
+  g.action(('spot',i));frame()
+  assert (a.b['id'],a.floor,a.current()[0])==(spot['b'],spot['f'],spot['n']),i
+  key(pg.K_RETURN);frame();assert g.mode=='floorplan';key(pg.K_ESCAPE)
+ for i,spot in enumerate(a.data.get('districtViews',[])):
+  g.action(('spot',len(a.data['highlights'])+i));frame()
+  assert not a.active and p.flying==(spot['fly'][2]>3) and (p.flying or p.world.surface(p.x,p.y)<80),i
+ result=dict(districtViews=len(a.data.get('districtViews',[])),highlights=len(a.data['highlights']),buildings=len(seen),doors=len(a.doors),floors=sum(b['floors'] for b in a.bld),screens=36,graphics=g.renderer.ctx.info['GL_RENDERER'],time=round(time.perf_counter()-t0,2))
  (dest/'inside.json').write_text(json.dumps(result,ensure_ascii=False),'utf8')
  print(result,flush=True)
 

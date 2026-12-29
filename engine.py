@@ -47,13 +47,14 @@ void main(){
   overlay=program(ctx,'pass.vert','overlay.frag')
   depth=program(ctx,'scene.vert','depth.frag')
   self.sv,self.pv,self.ov=[ctx.vertex_array(k,[]) for k in (sky,post,overlay)]
-  a=np.load(DATA/'world.npz')
+  from district_runtime import load_world,shadow_coordinates
+  a=load_world(DATA/'world.npz')
   self.batches=a['batches'][:-1]
   self.last=a['batches'][-1]
   self.trees=tr=np.ascontiguousarray(a['trees'])
   self.treesV=ctx.buffer(tr,dynamic=True)
   import gzip
-  mask=gzip.open(DATA/'pbr'/'shadeuv.gz','rb').read()
+  mask=shadow_coordinates(DATA)
   assert len(mask)==len(a['vertices'])*4
   def mesh(vertices,indices,instance):
    vb=ctx.buffer(vertices);ib=ctx.buffer(indices);coords=ctx.buffer(pane_data(len(vertices)))

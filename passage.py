@@ -68,7 +68,9 @@ class Passage:
   best=1.e5;result=None;p=self.plan
   for i,X,Y,n,m in p['exits']:
    e=self.doors[i];u,v=local(e,self.x,self.y);cost=abs(u)*1.77+abs(v)
-   if p['hall']:
+   if p.get('open'):
+    if abs(u)>3.71 or v>5.84:continue
+   elif p['hall']:
     if n and (abs(self.y)>p['hall']+.07 or v>8.92):continue
     if m and (abs(u)>p['W']*.5-.055 or v>p['D']*.5+1.003):continue
    elif len(p['exits'])>1 and (abs(u)>5.89 or v>6.38):continue

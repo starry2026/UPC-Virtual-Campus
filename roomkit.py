@@ -167,8 +167,8 @@ def roomDoor(k,W,H,col=GREEN,style=0):
   k.stop(-w*.5+.016,.592,.069,1.136)
  k.b(0,.0,.002,w,.219,.012,'777571',STONE)
  k.b(w*.5+.17,-.09,1.09,.103,.061,.137,IVORY,METAL)
-def dorm(W,D,H,seed,grad=False):
- k=Kit('六人间');base(k,W,D,H,TILE);wallSides(k,W,D,H)
+def dorm(W,D,H,seed,grad=False,layout=None):
+ k=Kit(layout[0] if layout else '六人间');base(k,W,D,H,TILE);wallSides(k,W,D,H)
  if grad:bayEnd(k,W,D,H,curtain=True,balcony=True)
  else:balconyBay(k,W,D,H,seed)
  roomDoor(k,W,H,'397469' if not grad else '536c76')
@@ -176,7 +176,9 @@ def dorm(W,D,H,seed,grad=False):
  L=min(2.09,(D-.74)/3)
  for j in range(3):
   for a in (-1,1):
-   person=2*j+(a>0);x=a*(W/2-.612);y=.323+(j+.5)*L
+   if layout and (j,a) not in layout[1]:continue
+   person=layout[1].index((j,a)) if layout else 2*j+(a>0)
+   x=a*(W/2-.612);y=.323+(j+.5)*L
    k.inc('bunks');k.inc('desks')
    # Each sleeping place includes its own desk, storage, ladder, light and guard rails.
    k.stop(x,y,1.046,L-.018)

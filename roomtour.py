@@ -18,7 +18,7 @@ def main(b):
   per=str(total)+' 层  ·  '+str(len(v['doors']))+' 处入口'
   small=per
   if dorm:
-   per+='  ·  '+str(counts['dorm'])+' 间六人寝室'
+   per+='  ·  '+str(counts['dorm'])+' 间模型寝室'
    small=str(total)+' 层  ·  '+str(counts['dorm'])+' 间寝室'
   frame=str(floor0)+(' – '+str(f)if f>floor0 else '')
   per+='  ·  Blender 第 '+frame+' 帧'
@@ -26,7 +26,7 @@ def main(b):
   def add(id,short,desc,act=None):
    used.add(id);ls.append([id,short,desc,act if act else ('bed-' if dorm else 'visit-')+str(idx)])
   if dorm:
-   add('b'+str(idx),'六人间','两侧各三套上床下桌，中央过道可步行。')
+   add('b'+str(idx),'寝室','不同公寓采用不同床位组合，可沿中央过道步行。')
    add('desk'+str(idx),'书桌与床架','书架、衣柜、书桌、爬梯与床栏。')
    if counts['dorm'] and a.plans[v['levels'][0]]['balcony']:
     add('deck'+str(idx),'阳台','从模拟寝室走到阳台，远处是原工程的校园。')
@@ -38,7 +38,7 @@ def main(b):
    e=a.doors[j]
    tag=('入口 '+str(z+1)) if len(v['doors'])>1 else '门口'
    if e['side'] and e['style']==1:tag='侧门 '+str(z+1)
-   text=e['title']+'  ·  对应第 '+str(e['floor']+1+v.get('offset',0))+' 层'
+   text=e['title']+'  ·  '+(v['floorNames'][e['floor']] if 'floorNames' in v else str(e['floor']+1+v.get('offset',0))+' 层')
    if j in (123,124,125):text=e['title']+'  ·  模拟升降厅'
    add('gate'+str(j),tag,text,'door-'+str(j))
   if idx==27:

@@ -34,7 +34,7 @@ def bench(g,dest):
    if i==3:
     a.enter(105);a.jump_room()
     r.weather.set(1)
-   test(str(mode)+' / '+['六人间','公寓走廊','公寓门前','雨天总馆'][i],1/105 if i==2 else 1/84)
+   test(str(mode)+' / '+['双人间','公寓走廊','公寓门前','雨天总馆'][i],1/105 if i==2 else 1/84)
    if i==3:r.weather.set(0)
  result={'renderer':r.ctx.info['GL_RENDERER'],'size':list(g.size),'samples':rows}
  (dest/'roomperf.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf8')

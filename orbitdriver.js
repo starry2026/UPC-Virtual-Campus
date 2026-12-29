@@ -8,6 +8,7 @@ const T=await import(main);
 const R=new T.WebGLRenderer({canvas:$('scene'),powerPreference:'high-performance',antialias:false,alpha:false});
 R.autoClear=false;R.debug.onShaderError=(gl,pr,vs,fs)=>{throw Error(gl.getProgramInfoLog(pr)+' / '+gl.getShaderInfoLog(fs)+' / '+gl.getShaderInfoLog(vs))};
 const gl=R.getContext(), V=(x,y,z)=>new T.Vector3(x,y,z), M=()=>new T.Matrix4(),A=(arr,n,normalized=false)=>new T.BufferAttribute(arr,n,normalized);
+const lightMode=gl.getParameter(gl.MAX_TEXTURE_SIZE)<16384||matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('lite');
 const tick=()=>new Promise(r=>requestAnimationFrame(r));
 async function unpack(n,type=Uint8Array){
  const stream=new Blob([decode(get(n))]).stream().pipeThrough(new DecompressionStream("gzip"));
@@ -162,7 +163,7 @@ const spots=[[-27,184,37,1,12.6],[-11.58,-211.3,2.15,0,13],[-23,-135.16,25.6,270
 // INSIDE
 function size(){
  indoor.resetSize();
- const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,1920/w,1200/h);
+ const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio,lightMode?1.5:2.5,1920/w,1200/h);
  R.setSize(Math.round(d*w),Math.round(d*h),false);
  fb.setSize(R.domElement.width,R.domElement.height);res.set(fb.width,fb.height);
  floorFB.setSize(Math.max(64,Math.round(fb.width*.42)),Math.max(64,Math.round(fb.height*.42)));
@@ -207,6 +208,26 @@ $('credits').textContent=config.credits;
 $('screen').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 $('info').onclick=()=>$('about').showModal();$('close').onclick=()=>$('about').close();
 const keys=new Set();let drag=null,last=0,painted=0,alt=false;
+const stick=$('thumb'),knob=stick.querySelector('i'),pad={x:0,y:0,id:null,climb:0};
+function releasePad(e){
+ if(e&&pad.id!==e.pointerId)return;
+ pad.x=pad.y=0;pad.id=null;knob.style.transform='';
+}
+function thumbDrag(e){
+ if(e.pointerId!==pad.id)return;
+ const r=stick.getBoundingClientRect(),u=e.clientX-r.x-r.width*.5,v=e.clientY-r.y-r.height*.5,
+ len=Math.hypot(u,v),travel=r.width*.305,level=Math.max(0,Math.min(1,(len-3)/(travel-3))),gain=level/Math.max(.001,len);
+ pad.x=u*gain;pad.y=-v*gain;
+ knob.style.transform='translate('+(pad.x*travel)+'px,'+(-pad.y*travel)+'px)';
+}
+stick.onpointerdown=e=>{e.preventDefault();if(pad.id!==null)return;stick.setPointerCapture(e.pointerId);pad.id=e.pointerId;thumbDrag(e)};
+stick.onpointermove=thumbDrag;stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=releasePad;
+for(const [name,sign] of [['ascend',1],['descend',-1]]){
+ const b=$(name);
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);pad.climb=sign};
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{if(pad.climb===sign)pad.climb=0};
+}
+function clearInput(){keys.clear();drag=null;releasePad();pad.climb=0}
 const canvas=$('scene');canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
 canvas.onpointermove=e=>{if(!drag)return;angle+=(e.clientX-drag[0])*.003;pitch=Math.max(-1.566,Math.min(1.566,pitch-(e.clientY-drag[1])*.003));drag=[e.clientX,e.clientY];changed=true};
 canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>drag=null;
@@ -226,10 +247,10 @@ onkeydown=e=>{
  if(e.code==='KeyR')place(0);
  if(e.code==='KeyH')$('nav').hidden=!$('nav').hidden
 };
-onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();drag=null};
+onkeyup=e=>keys.delete(e.code);onblur=clearInput;
 onresize=size;size();place(0);indoor.follow();window.addEventListener('hashchange',indoor.follow);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('显存不足或图形上下文中断，释放显存后请刷新页面。')});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();drag=null}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 notice('正在生成实时阴影与环境光',78);await tick();await environment(config.start);render(0);
 notice('正在检查画面',96);await tick();render(1);
 if(gl.getError()!==0)throw Error('WebGL 无法完成绘制');
@@ -237,7 +258,12 @@ $('cover').hidden=true;document.body.dataset.ready='yes';
 function loop(t){
  const dt=Math.min(.117,(t-last)/1000);last=t;
  indoor.tickMotion(Math.min(.062,dt));
- if(keys.size){
+ if($('buildings').open||$('about').open){
+  if(keys.size||drag||pad.id!==null||pad.climb)clearInput();
+ }else if(pad.id!==null||pad.climb){
+  const speed=dt*(indoor.active?2.71:(indoor.speedFactor(false)||Math.min(38,6.65+cam.position.z*.227)));
+  move(pad.x*speed,pad.y*speed,pad.climb*speed);
+ }else if(keys.size){
   const k=a=>Number(keys.has('Key'+a)),fast=keys.has('ShiftLeft')||keys.has('ShiftRight'),speed=dt*(indoor.active?(fast?4.147:2.366)/Math.max(1,Math.hypot(k('D')-k('A'),k('W')-k('S'))):(indoor.speedFactor(fast)||(fast?66:Math.min(33,5.7+cam.position.z*.165))));
   move((k('D')-k('A'))*speed,(k('W')-k('S'))*speed,(k('E')-k('Q'))*speed)
  }

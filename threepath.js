@@ -28,7 +28,8 @@ function frameExit(){
  let best=1e6,e=null;
  for(const [i,X,Y,n,m]of q.exits){
   const d=data.doors[i],[u,v]=local(d),s=abs(u)*1.77+abs(v);
-  if(q.hall){
+  if(q.open){if(abs(u)>3.71||v>5.84)continue}
+  else if(q.hall){
    if(n&&(abs(y)>q.hall+.07||v>8.92))continue;
    if(m&&(abs(u)>q.W*.5-.055||v>q.D*.5+1.003))continue
   }else if(q.exits.length>1&&(abs(u)>5.89||v>6.38))continue;
@@ -72,9 +73,14 @@ function advance(dx,dy){
  const n=Math.max(1,Math.ceil(len(dx,dy)/.056));
  for(let j=0;j<n&&!riding;j++){
   const X=x,Y=y,rot=origin()[3];
-  if(!blocked(x+dx/n,y))x+=dx/n;
-  if(!blocked(x,y+dy/n))y+=dy/n;
-  stepSound(len(x-X,y-Y));stair();angle+=rot-origin()[3];
+  if(q.open&&!blocked(x+dx/n,y+dy/n)){x+=dx/n;y+=dy/n}
+  else{
+   if(!blocked(x+dx/n,y))x+=dx/n;
+   if(!blocked(x,y+dy/n))y+=dy/n
+  }
+  stepSound(len(x-X,y-Y));stair();
+  if(q.open&&flight===null)z=surfaceZ();
+  angle+=rot-origin()[3];
   if(flight!==null)continue;
   for(const [i]of q.exits){
    const e=data.doors[i],[u,d]=local(e),prev=local(e,X,Y)[1];
@@ -176,6 +182,7 @@ function detour(A,B){
  return []
 }
 function route(e){
+ if(q.open)return hallRoute(e);
  const hall=q.hall,[X,Y,n,m]=e.jamb,[u,d]=local(e);
  let path=[],floor=f;
  if(!hall){
@@ -210,8 +217,24 @@ function route(e){
 }
 function leave(i=null){
  if(!b)return;
- const e=i===null?(frameExit()||entry):data.doors[i];
- guide={out:true,e,path:route(e),speed:0,stop:0};clearMove()
+ let e=i===null?frameExit():data.doors[i],path=null;
+ if(!e&&q.open){
+  const doors=b.doors.map(idx=>data.doors[idx]),gaps=[...new Set(doors.map(d=>abs(d.floor-f)))].sort((a,c)=>a-c);
+  let shortest=Infinity;
+  for(const gap of gaps){
+   for(const d of doors){
+    if(abs(d.floor-f)!==gap)continue;
+    const p=route(d);
+    if(!p.length)continue;
+    let cost=0,u=x,v=y;
+    for(const [a,c]of p){cost+=len(a-u,c-v);u=a;v=c}
+    if(cost<shortest){shortest=cost;e=d;path=p}
+   }
+   if(path)break;
+  }
+ }
+ if(!e)e=entry;
+ guide={out:true,e,path:path||route(e),speed:0,stop:0};clearMove()
 }
 function walkIn(e){
  const [s,t]=uv(e),path=[];
